@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OrituFoodSpot</title>
+<meta name="theme-color" content="#14285a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--ink:#0a0e1a;--mute:#4b5568;--paper:#edf0f6;--card:#fff;--line:#cbd3e1;--pepper:#e8590c;--oil:#ffa726;--ok:#1f7a4d;--onpepper:#0a0e1a;--navy:#14285a;--price:#14285a;--bad:#c62828;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eaf0ff;--mute:#9aa7c7;--paper:#060a14;--card:#0f1830;--line:#243460;--pepper:#ff7a1a;--oil:#ffa726;--ok:#4cc58a;--onpepper:#0a0e1a;--navy:#1b2f6b;--price:#ff9a3d;--bad:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#eaf0ff;--mute:#9aa7c7;--paper:#060a14;--card:#0f1830;--line:#243460;--pepper:#ff7a1a;--oil:#ffa726;--ok:#4cc58a;--onpepper:#0a0e1a;--navy:#1b2f6b;--price:#ff9a3d;--bad:#ff6b6b;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+h1,h2,h3{font-family:Arial,Helvetica,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--oil);outline-offset:2px}
+button.pri{background:var(--pepper);border-color:var(--pepper);color:var(--onpepper);font-weight:600}
+button.quiet{background:transparent}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:12px;background:var(--navy);color:#fff;border-radius:14px;flex-wrap:wrap}.bar h2{color:#fff}.bar .off{border-color:rgba(255,255,255,.4)}.bar .tabs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on,.bar .tabs button.on{background:var(--pepper);color:var(--onpepper);border-color:var(--pepper);font-weight:600}
+.login{max-width:340px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h1{font-size:1.6rem;margin-bottom:4px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;min-height:16px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.err{color:var(--bad);min-height:1.4em;text-align:center;margin:6px 0 0;font-size:.9rem}
+.till{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:800px){.till{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border-radius:999px;padding:6px 14px;min-height:38px}.chips button.on{background:var(--oil);border-color:var(--oil);color:#1c1608;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{text-align:left;display:flex;flex-direction:column;gap:4px;min-height:84px;padding:12px}
+.item b{font-weight:700}
+.item .p{color:var(--price);font-weight:600}.item .s{color:var(--mute);font-size:.82rem}
+.item:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cart{position:sticky;top:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}.qty button{min-height:36px;width:36px;padding:0}
+.total{display:flex;justify-content:space-between;font-size:1.35rem;font-weight:700;margin:12px 0}
+.mute{color:var(--mute)}
+.form{display:grid;grid-template-columns:2fr 1fr 1.4fr 1fr auto;gap:8px;margin-bottom:14px}
+@media(max-width:800px){.form{grid-template-columns:1fr 1fr}}
+.irow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:800px){.irow{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat b{display:block;font-size:1.5rem}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.rcpt{background:#fff;color:#111;width:100%;max-width:340px;border-radius:8px;padding:18px;font-family:Arial,Helvetica,sans-serif;font-size:.88rem;max-height:86vh;overflow:auto}
+.rcpt h3{text-align:center;font-size:1.1rem;color:#111}.rcpt .c{text-align:center}
+.rcpt .l{display:flex;justify-content:space-between;gap:8px}
+.rcpt hr{border:0;border-top:1px dashed #888;margin:8px 0}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.acts button{flex:1;color:#111;background:#f1f1f1;border-color:#ccc}.acts .pri{color:#0a0e1a;background:#e8590c}
+.badge{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--oil);color:#1c1608}
+.off{font-size:.82rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+@media print{body *{visibility:hidden}.rcpt,.rcpt *{visibility:visible}.overlay{position:static;background:none}.rcpt{position:absolute;left:0;top:0;max-width:none;box-shadow:none}.acts{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var CATS=["Cooked meals","Proteins","Stocked goods","Snacks","Packaging","Drinks and other"];
+var mem=null;
+var arm=null;
+function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.3)";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
+window.alert=toast;
+var VER="2026.12.10-a";
+var guarded=false,guarding=false;
+var DB=null,syncT=null,st="",pushed={},pushing=false,again=false,unsubs=[];
+function setSt(m){st=m;var e=document.getElementById("sync");if(e)e.textContent=m}
+function p2(n){return n<10?"0"+n:""+n}
+function ymd(t){var x=new Date(t);return x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate())}
+function cl(x){return JSON.parse(JSON.stringify(x))}
+function sched(){if(!DB||S.mode==="view")return;clearTimeout(syncT);syncT=setTimeout(pushAll,1500)}
+function buildDocs(){
+ var d={"shop/core":{items:S.items,batches:S.batches.slice(-100),ranges:S.ranges,pieces:S.pieces.slice(-200),cut:S.cut,shop:S.shop,foot:S.foot,low:S.low,snacks:S.snacks.slice(-100),recipes:S.recipes,waste:S.waste.slice(-100)}};
+ var sd={},bd={};
+ S.sales.forEach(function(s){var k=ymd(s.time);(sd[k]=sd[k]||[]).push(s)});
+ S.buys.forEach(function(b){var k=ymd(b.time).slice(0,7);(bd[k]=bd[k]||[]).push(b)});
+ Object.keys(sd).forEach(function(k){d["sales/"+k]={list:sd[k]}});
+ Object.keys(bd).forEach(function(k){d["buys/"+k]={list:bd[k]}});
+ return d;
+}
+function applyRemote(c,sq,bq){
+ var d=c&&c.exists?cl(c.data()):{};
+ S.items=d.items||[];S.batches=d.batches||[];S.ranges=d.ranges||{};S.pieces=d.pieces||[];S.cut=d.cut||null;S.snacks=d.snacks||[];S.recipes=d.recipes||{};S.waste=d.waste||[];
+ if(d.shop)S.shop=d.shop;if(d.foot!=null)S.foot=d.foot;if(d.low!=null)S.low=d.low;
+ var sa=[],ba=[];
+ sq.docs.forEach(function(x){((x.data()||{}).list||[]).forEach(function(y){sa.push(cl(y))})});
+ bq.docs.forEach(function(x){((x.data()||{}).list||[]).forEach(function(y){ba.push(cl(y))})});
+ sa.sort(function(a,b){return a.time-b.time});ba.sort(function(a,b){return a.time-b.time});
+ var mx=0;[ba,S.snacks,S.batches,S.pieces].forEach(function(l){l.forEach(function(r){mx=Math.max(mx,r.id||0)})});
+ var seen={};ba.forEach(function(b){if(!b.id||seen[b.id])b.id=++mx;seen[b.id]=1});
+ S.sales=sa;S.buys=ba;
+ var mi=0;S.items.forEach(function(i){mi=Math.max(mi,i.id||0)});S.nid=Math.max(S.nid||1,mi+1);
+ S.bid=Math.max(S.bid||1,mx+1);
+ var mn=0;sa.forEach(function(r){mn=Math.max(mn,r.no||0)});S.n=Math.max(S.n||1,mn+1);
+ pendInit();
+}
+function guardPush(){
+ if(S.sales.length||S.buys.length){guarded=true;return Promise.resolve(true)}
+ return Promise.all([DB.doc("shop/core").get(),DB.collection("sales").get(),DB.collection("buys").get()]).then(function(r){
+  var n=0;
+  r[1].docs.forEach(function(x){n+=((x.data()||{}).list||[]).length});
+  r[2].docs.forEach(function(x){n+=((x.data()||{}).list||[]).length});
+  guarded=true;
+  if(n>0){applyRemote(r[0],r[1],r[2]);save();setSt("Restored from your online copy");alert("Your records were restored from the online copy.");render();return false}
+  return true;
+ });
+}
+function pushAll(){
+ if(!guarded){if(!guarding){guarding=true;guardPush().then(function(ok){guarding=false;if(ok)pushAll()}).catch(function(){guarding=false;setSt("Waiting for the internet to check your online copy.");setTimeout(sched,30000)})}return}
+ if(pushing){again=true;return}
+ pushing=true;
+ var d=buildDocs(),p=Promise.resolve();
+ Object.keys(d).forEach(function(k){
+  var j=JSON.stringify(d[k]);if(pushed[k]===j)return;
+  p=p.then(function(){return DB.doc(k).set(JSON.parse(j))}).then(function(){pushed[k]=j});
+ });
+ p.then(function(){setSt("Synced at "+new Date().toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"}))}).catch(function(){setSt("Not synced yet. Sales are safe on this device and will sync when the internet is back.");setTimeout(sched,30000)}).then(function(){pushing=false;if(again){again=false;sched()}});
+}
+window.addEventListener("online",sched);
+function stopView(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
+function startView(){
+ if(!DB||unsubs.length)return;
+ var t=setTimeout(function(){setSt("Cannot reach the main device data yet. Showing the last copy saved here.")},10000);
+ function er(){clearTimeout(t);setSt("Sync stopped. Check your internet connection.")}
+ unsubs.push(DB.doc("shop/core").onSnapshot(function(s){clearTimeout(t);if(!s.exists){setSt("Waiting for the main device to sync for the first time.");return}var c=cl(s.data());S.items=c.items||[];S.batches=c.batches||[];S.ranges=c.ranges||{};S.pieces=c.pieces||[];S.cut=c.cut||null;S.shop=c.shop||S.shop;S.foot=c.foot||"";if(c.low!=null)S.low=c.low;save();setSt("Showing live data from the main device");render()},er));
+ unsubs.push(DB.collection("sales").onSnapshot(function(q){var a=[];q.docs.forEach(function(d){((d.data()||{}).list||[]).forEach(function(x){a.push(cl(x))})});a.sort(function(x,y){return x.time-y.time});S.sales=a;save();render()},er));
+ unsubs.push(DB.collection("buys").onSnapshot(function(q){var a=[];q.docs.forEach(function(d){((d.data()||{}).list||[]).forEach(function(x){a.push(cl(x))})});a.sort(function(x,y){return x.time-y.time});S.buys=a;save();render()},er));
+}
+function setMode(m){S.mode=m;stopView();if(m==="view"){tab="sales";startView()}else{pushed={};sched()}}
+function initSync(n){
+ n=n||0;
+ if(!window.claude||!window.claude.use){if(n<6)setTimeout(function(){initSync(n+1)},1000);else setSt("Saved on this device");return}
+ window.claude.use("db").then(function(d){
+  DB=d;
+  if(!d){setSt("Saved on this device");return}
+  if(S.mode==="view"){setSt("Connecting...");startView()}else{setSt("Sync is on");sched()}
+ }).catch(function(){setSt("Saved on this device")});
+}
+function load(){try{var r=localStorage.getItem("pos1");if(r)return JSON.parse(r)}catch(e){}return mem}
+function save(){try{localStorage.setItem("pos1",JSON.stringify(S))}catch(e){mem=S}sched()}
+var S=load()||{shop:"OrituFoodSpot",foot:"Thank you, come again!",pins:{admin:"1234",staff:"0000"},n:1,items:[],sales:[],nid:1};
+S.buys=S.buys||[];S.batches=S.batches||[];S.snacks=S.snacks||[];S.recipes=S.recipes||{};S.ingr=S.ingr||{};S.drafts=S.drafts||[];S.mode=S.mode||"main";S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;
+pendInit();
+var role=null,tab="till",cat="All",cart={},pin="",msg="",view=null;
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function N(v){return "\u20A6"+Number(v).toLocaleString("en-NG")}
+function dayKey(t){return new Date(t).toDateString()}
+function render(){
+ var a=$("#app");
+ if(!role){a.innerHTML=loginHTML();return}
+ var tabs=[["till","Till"]];if(S.mode==="view")tabs=[["sales","Sales"],["settings","Settings"]];else if(role==="admin")tabs.push(["items","Items"],["buy","Purchases"],["exp","Expenses"],["waste","Waste"],["hist","All spending"],["prot","Proteins"],["snack","Snacks"],["sales","Sales"],["settings","Settings"]);
+ var h='<div class="bar"><div><h2>'+esc(S.shop)+'</h2><span class="off" id="net"></span> <span class="off" id="sync"></span></div><div class="tabs">'+
+ tabs.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')">'+tabLabel(t[0],t[1])+'</button>'}).join("")+
+ '<button class="quiet" onclick="logout()">Log out</button></div></div>';
+ h+=tab==="till"?tillHTML():tab==="items"?itemsHTML():tab==="buy"?buyHTML():tab==="exp"?expHTML():tab==="waste"?wasteHTML():tab==="hist"?histHTML():tab==="prot"?protHTML():tab==="snack"?snackHTML():tab==="sales"?salesHTML():settingsHTML();
+ if(view)h+=receiptHTML(view);if(bk)h+=bkHTML();
+ a.innerHTML=h;net();var se=$("#sync");if(se)se.textContent=st;
+}
+function net(){var e=$("#net");if(e)e.textContent=navigator.onLine?"Online":"Offline: sales are saved on this device"}
+window.addEventListener("online",net);window.addEventListener("offline",net);
+function loginHTML(){
+ var d="";for(var i=0;i<4;i++)d+='<i class="'+(i<pin.length?"f":"")+'"></i>';
+ var k="";[1,2,3,4,5,6,7,8,9,"C",0,"\u232B"].forEach(function(x){k+='<button onclick="key(\''+x+'\')" aria-label="'+x+'">'+x+'</button>'});
+ return '<div class="login"><h1>'+esc(S.shop)+'</h1><p class="mute" style="margin:0">Enter your 4-digit PIN</p><div class="dots">'+d+'</div><div class="pad">'+k+'</div><p class="err">'+esc(msg)+'</p><p class="mute" style="text-align:center;font-size:.8rem;margin:8px 0 0">Version '+VER+'</p></div>';
+}
+function key(x){
+ msg="";if(x==="C")pin="";else if(x==="\u232B")pin=pin.slice(0,-1);else if(pin.length<4)pin+=x;
+ if(pin.length===4){
+  if(pin===S.pins.admin)role="admin";else if(pin===S.pins.staff&&S.mode!=="view")role="staff";else msg="Wrong PIN. Try again.";
+  pin="";tab=S.mode==="view"?"sales":"till";
+ }
+ render();
+}
+function logout(){bs={on:false,d:"",t:"12:00"};role=null;cart={};view=null;render()}
+function setTab(t){tab=t;clr="";render()}
+function tillHTML(){
+ var cs=["All"].concat(CATS);
+ var h=lowHTML()+repBar()+'<div class="till"><div><div class="chips">'+cs.map(function(c){return '<button class="'+(cat===c?"on":"")+'" onclick="setCat(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div><div class="grid">';
+ var list=S.items.filter(function(i){return (cat==="All"||i.cat===cat)&&!i.hid});
+ if(!list.length)h+='<p class="mute">No items here yet. The admin can add items on the Items tab.</p>';
+ list.forEach(function(i){
+  var a=avail(i),out=a!==null&&a<=0;
+  h+='<button class="item" '+(out?"disabled":"")+' onclick="add('+i.id+')"><b>'+esc(i.name)+'</b><span class="p">'+(i.price>0?N(i.price):"Free")+'</span>'+(a!==null?'<span class="s">'+(out?"Sold out":a+" left")+'</span>':"")+'</button>';
+ });
+ h+='</div></div><div class="panel cart"><h3>Current order</h3>';
+ var ids=Object.keys(cart),tot=0;
+ if(!ids.length)h+='<p class="mute">Tap an item to add it.</p>';
+ ids.forEach(function(id){var i=find(id);if(!i)return;var q=cart[id];tot+=q*i.price;
+  h+='<div class="row"><div>'+esc(i.name)+'<div class="mute">'+(i.price>0?N(i.price)+' each':'Free')+'</div></div><div class="qty"><button onclick="chg('+id+',-1)" aria-label="Remove one">\u2212</button><b>'+q+'</b><button onclick="chg('+id+',1)" aria-label="Add one">+</button></div></div>'});
+ h+=delForm()+backForm()+'<div class="total"><span>Total</span><span id="gt">'+N(tot+(dv.on?(parseFloat(dv.fee)||0):0))+'</span></div><button class="pri" style="width:100%" '+(tot?"":"disabled")+' onclick="pay()">Complete sale</button>'+(ids.length?'<button class="quiet" style="width:100%;margin-top:6px" onclick="cart={};render()">Clear order</button>':"")+'</div></div>';
+ return h;
+}
+function used(bid){var n=cart[bid]||0;S.items.forEach(function(j){if(j.base==bid)n+=(cart[j.id]||0)*(j.f||1)});return n}
+function avail(i){if(i.base){var b=find(i.base);if(!b||b.stock===null)return null;return Math.floor(b.stock/(i.f||1))}return i.stock}
+function room(i){if(i.base){var b=find(i.base);if(!b)return 0;if(b.stock===null)return 99999;return Math.floor((b.stock-used(b.id))/(i.f||1))}if(i.stock===null)return 99999;return i.stock-used(i.id)}
+function modeUI(v){var p=v==="piece";[["xkl",p?"none":""],["xpl",p?"none":""],["xtl",p?"":"none"]].forEach(function(a){var e=document.getElementById(a[0]);if(e)e.style.display=a[1]})}
+function find(id){return S.items.filter(function(i){return i.id==id})[0]}
+function setCat(c){cat=c;render()}
+function add(id){var i=find(id);if(room(i)<1)return;cart[id]=(cart[id]||0)+1;render()}
+function chg(id,d){var i=find(id);var q=(cart[id]||0)+d;if(q<=0)delete cart[id];else if(d<0||room(i)>=d)cart[id]=q;render()}
+function pay(){if(dv.on&&!dv.addr.trim()){alert("Enter the delivery address.");return}
+ var tm=Date.now();
+ if(role==="admin"&&bs.on){if(!bs.d){alert("Choose the date of the sale.");return}tm=new Date(bs.d+"T"+(bs.t||"12:00")+":00").getTime();if(isNaN(tm)||tm>Date.now()){alert("The sale date cannot be in the future.");return}while(S.sales.some(function(x){return x.time===tm}))tm+=1000}
+ var lines=[],tot=0;
+ Object.keys(cart).forEach(function(id){var i=find(id);lines.push({id:i.id,name:i.name,price:i.price,qty:cart[id]});tot+=i.price*cart[id];if(i.base){var bi=find(i.base);if(bi&&bi.stock!==null)bi.stock=Math.max(0,bi.stock-cart[id]*(i.f||1))}else if(i.stock!==null)i.stock-=cart[id]});
+ var fee=dv.on?(parseFloat(dv.fee)||0):0;var s={no:S.n++,time:tm,lines:lines,total:tot+fee,by:role};if(dv.on){s.del={name:dv.name.trim(),phone:dv.phone.trim(),addr:dv.addr.trim(),fee:fee};dv={on:false,name:"",phone:"",addr:"",fee:""}}
+ S.sales.push(s);S.sales.sort(function(a,b){return a.time-b.time});save();cart={};view=s;render();
+}
+function receiptText(s){
+ var t=S.shop+"\nReceipt #"+s.no+"\n"+new Date(s.time).toLocaleString("en-NG")+"\n\n";
+ s.lines.forEach(function(l){t+=l.qty+" x "+l.name+"  "+N(l.price*l.qty)+"\n"});
+ return t+(s.del?"\nDelivery fee: "+(s.del.fee>0?N(s.del.fee):"Free"):"")+"\nTotal: "+N(s.total)+(s.del?"\n\nDeliver to: "+s.del.name+" "+s.del.phone+"\n"+s.del.addr:"")+"\n"+S.foot;
+}
+function receiptHTML(s){
+ var h='<div class="overlay" onclick="if(event.target===this){view=null;render()}"><div class="rcpt"><h3>'+esc(S.shop)+'</h3><p class="c">Receipt #'+s.no+'<br>'+esc(new Date(s.time).toLocaleString("en-NG"))+'</p><hr>';
+ s.lines.forEach(function(l){h+='<div class="l"><span>'+l.qty+' x '+esc(l.name)+'</span><span>'+(l.price>0?N(l.price*l.qty):"Free")+'</span></div>'});
+ h+=(s.del?'<div class="l"><span>Delivery fee</span><span>'+(s.del.fee>0?N(s.del.fee):"Free")+'</span></div>':'')+'<hr><div class="l"><b>Total</b><b>'+N(s.total)+'</b></div>'+(s.del?'<hr><p style="margin:4px 0">Deliver to:<br>'+esc(s.del.name||"")+' '+esc(s.del.phone||"")+'<br>'+esc(s.del.addr||"")+'</p>':'')+'<hr><p class="c">'+esc(S.foot)+'</p>'+(s.void?'<p class="c" style="color:#c62828"><b>REVERSED</b>'+(s.void.reason?': '+esc(s.void.reason):'')+'</p>':'')+(role==="admin"&&!s.void?revBox(s):'')+'<div class="acts"><button onclick="window.print()">Print</button><button onclick="shareR('+s.time+')">Share</button><button class="pri" onclick="view=null;render()">Done</button></div></div></div>';
+ return h;
+}
+function shareR(tm){
+ var s=S.sales.filter(function(x){return x.time===tm})[0],t=receiptText(s);
+ try{if(navigator.share){navigator.share({title:"Receipt #"+s.no,text:t});return}}catch(e){}
+ try{navigator.clipboard.writeText(t);alert("Receipt copied. Paste it into WhatsApp or SMS.")}catch(e){alert(t)}
+}
+function lowHTML(){
+ if(role!=="admin")return "";
+ var l=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
+ if(!l.length)return "";
+ return '<div class="panel" style="border-color:var(--pepper);margin-bottom:12px"><b>Running low:</b> '+l.map(function(i){return esc(i.name)+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"}).join(", ")+'. Time to restock or cook more.</div>';
+}
+var KINDS=["Raw ingredient (rice, meat, fish)","Shared (oil, pepper, seasoning)","Vegetables","Snack ingredient (flour, sugar, yeast)","Stocked goods (noodles, yam, macaroni)","Packaging (takeaway packs, nylon, spoons, forks)"];
+var G='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px';
+function buyHTML(){
+ var io='<option value="">None</option>'+S.items.filter(function(i){return !i.base}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("");
+ var seen={},dl="";S.buys.forEach(function(b){if(!seen[b.name]){seen[b.name]=1;dl+='<option value="'+esc(b.name)+'">'}});
+ var h=pendHTML("buy")+'<div class="panel"><h3 style="margin-bottom:10px">Record a purchase</h3><datalist id="dl">'+dl+'</datalist><div style="'+G+'">'+
+ '<label class="mute">What you bought<input id="pn" list="dl" placeholder="e.g. Chicken"></label>'+
+ '<label class="mute">Type<select id="pk">'+KINDS.map(function(k){return '<option>'+k+'</option>'}).join("")+'</select></label>'+
+ '<label class="mute">Amount (how many)<input id="pq" type="number" min="0" step="any" placeholder="e.g. 1 or 0.5"></label>'+
+ '<label class="mute">Unit (what you counted)<input id="pu" placeholder="carton, crate, kg, bag"></label>'+
+ '<label class="mute">Total paid (\u20A6)<input id="pc" type="number" min="0" placeholder="e.g. 9000"></label><label class="mute">Date<input id="pd" type="date" value="'+ymd(Date.now())+'"></label></div>'+
+ '<div style="'+G+'"><label class="mute">Add to till count of (optional)<select id="pt">'+io+'</select></label><label class="mute">Pieces to add to the till (e.g. 30 eggs)<input id="pa" type="number" min="0" placeholder="e.g. 40"></label></div>'+
+ '<button class="pri" onclick="stageBuy()">Add to list</button></div>';
+ var _old='<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Proteins: buy by the kilo, sell by the piece</h3><p class="mute" style="margin-top:0">Step 1: record what you paid per kilo. Step 2: after cutting, add each size of piece with its own price. Add a big drumstick and a small drumstick as separate lines.</p><div style="'+G+'"><label class="mute">Protein<input id="xn" placeholder="e.g. Chicken"></label><label class="mute">Kilos bought<input id="xk" type="number" min="0" step="any"></label><label class="mute">Price per kilo (\u20A6)<input id="xp" type="number" min="0"></label></div><button class="pri" onclick="buyProt()">Save protein purchase</button><h3 style="margin:18px 0 4px">Add cut pieces to the till</h3><div style="'+G+'"><label class="mute">Piece and size<input id="yn" placeholder="e.g. Chicken drumstick, big"></label><label class="mute">Selling price each (\u20A6)<input id="yp" type="number" min="0"></label><label class="mute">How many pieces<input id="yc" type="number" min="1"></label></div><button class="pri" onclick="addPieces()">Add to till</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Cook a batch</h3><p class="mute" style="margin-top:0">Enter how many portions came out, such as 11 or 12. If you know what the rice and protein cost, add it and the app works out the cost per portion. Leave it empty if you do not know. Pepper, oil and seasoning bought in bulk do not need to be included.</p><div style="'+G+'"><label class="mute">Dish<select id="bd">'+io+'</select></label><label class="mute">Cost of main ingredients, optional (\u20A6)<input id="bc" type="number" min="0"></label><label class="mute">Portions made<input id="bp" type="number" min="1"></label></div><button class="pri" onclick="stageBatch()">Add to list</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent batches</h3>';
+ if(!S.batches.length)h+='<p class="mute">No batches yet. Cook one and record it above.</p>';
+ S.batches.slice(-8).reverse().forEach(function(b){var cp=b.cost==null?null:Math.round(b.cost/b.portions);h+='<div class="row"><span><b>'+esc(b.name)+'</b><div class="mute">'+b.portions+' portions \u00B7 '+(cp===null?'cost not entered':'costs '+N(cp)+' each')+' \u00B7 sells at '+N(b.price)+'</div></span><span>'+(b.cost==null?'':N(b.cost))+'</span></div>'});
+ h+='</div><div class="panel" style="margin-top:14px"><h3>Recent purchases</h3>';
+ if(!S.buys.length)h+='<p class="mute">No purchases yet.</p>';
+ S.buys.slice(-15).reverse().forEach(function(b){h+='<div class="row"><span><b>'+esc(b.name)+'</b><div class="mute">'+esc(b.kind)+(b.qty?' \u00B7 '+esc(b.qty)+' '+esc(b.unit):'')+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+N(b.cost)+' <button class="quiet" onclick="delBuy('+b.id+')">'+(arm==="b"+b.id?"Tap again to delete":"Delete")+'</button></span></div>'});
+ return h+'</div>';
+}
+function buyProt(){
+ var n=$("#xn").value.trim(),k=parseFloat($("#xk").value),p=parseFloat($("#xp").value);
+ if(!n||!(k>0)||isNaN(p)){alert("Enter the protein, the kilos and the price per kilo.");return}
+ S.buys.push({id:S.bid++,time:Date.now(),name:n,kind:KINDS[0],qty:String(k),unit:"kg at "+N(p)+" per kg",cost:Math.round(k*p)});save();render();
+}
+function addPieces(){
+ var n=$("#yn").value.trim(),p=parseFloat($("#yp").value),c=parseInt($("#yc").value,10);
+ if(!n||isNaN(p)||!(c>0)){alert("Enter the piece, its price and how many you have.");return}
+ var m=S.items.filter(function(i){return i.name===n&&i.price===p&&i.cat==="Proteins"})[0];
+ if(m)m.stock=(m.stock||0)+c;else S.items.push({id:S.nid++,name:n,price:p,cat:"Proteins",stock:c});
+ save();render();
+}
+function protHTML(){
+ var c=S.cut,h=draftsList();if(c&&(c.mode==="whole"||c.mode==="piece"))return h+wholeHTML(c);
+ if(!c){h+='<div class="panel"><h3 style="margin-bottom:4px">Buy a protein</h3><p class="mute" style="margin-top:0">Enter the whole weight you bought and the price per kilo. For something you buy by amount, like ponmo, choose that option and you only enter what you paid. It is also saved as a purchase.</p><div style="'+G+'"><label class="mute">Protein<input id="xn" placeholder="e.g. Chicken"></label><label class="mute" id="xkl">Total kilos bought<input id="xk" type="number" min="0" step="any"></label><label class="mute" id="xpl">Price per kilo (\u20A6)<input id="xp" type="number" min="0"></label><label class="mute" id="xtl" style="display:none">Total paid (\u20A6)<input id="xt" type="number" min="0"></label><label class="mute">How do you sell it?<select id="xm" onchange="modeUI(this.value)"><option value="cut">Cut into pieces, price by raw weight</option><option value="draft">Cut now, price after frying (saves as a draft)</option><option value="whole">Whole pieces, like fish</option><option value="piece">Bought by amount, sold per piece (like ponmo)</option></select></label></div><button class="pri" onclick="startCut()">Continue</button></div>'}
+ else{
+  if(c.mode==="draft"){h+=draftHTML(c)}else{var ps=S.pieces.filter(function(p){return p.cut===c.id}),w=0,cs=0,ex=0;
+  ps.forEach(function(p){w+=p.w;cs+=p.cost;ex+=p.price});
+  w=Math.round(w*1000)/1000;
+  h+=pendHTML("prot")+'<div class="panel"><h3>'+esc(c.name)+': cutting</h3><p class="mute" style="margin:4px 0 10px">'+c.kg+' kg bought at '+N(c.cpk)+' per kg ('+N(Math.round(c.kg*c.cpk))+'). Weighed so far '+w+' kg. Left to weigh '+(Math.round((c.kg-w)*1000)/1000)+' kg.</p><div style="'+G+'"><label class="mute">Weight of this piece (kg)<input id="pw" type="number" min="0" step="any" placeholder="e.g. 0.45" onkeydown="if(event.keyCode==13)addPiece()"></label><label class="mute">Own price, only if no range fits (\u20A6)<input id="po" type="number" min="0"></label></div><button class="pri" onclick="addPiece()">Add piece</button> <button onclick="parkCut()">Save as draft</button> <button class="quiet" onclick="endCut()">Finish cutting</button>';
+  h+='<h3 style="margin:16px 0 4px">Pieces cut ('+ps.length+')</h3>';
+  if(!ps.length)h+='<p class="mute">Weigh a piece on your scale, type the weight, then tap Add piece.</p>';
+  ps.slice().reverse().forEach(function(p){h+='<div class="row"><span><b>'+p.w+' kg raw</b><div class="mute">Cost share '+N(p.cost)+' \u00B7 sells at '+N(p.price)+(p.fw?' \u00B7 shrank '+Math.round((p.w-p.fw)/p.w*100)+'%':'')+'</div></span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" step="any" style="width:100px" placeholder="Fried kg" value="'+(p.fw||'')+'" aria-label="Weight after frying in kilos" onchange="setFried('+p.id+',this.value)"><button class="quiet" onclick="delPiece('+p.id+')">Remove</button></span></div>'});
+  if(ps.length)h+='<div class="total"><span>Expected sales</span><span>'+N(ex)+'</span></div><p class="mute" style="margin-top:-6px">Cost share of these pieces: '+N(cs)+'. This is the raw price only. Frying oil and seasoning are not included.</p>'+shrinkLine(ps);
+  h+='</div>';
+ }
+ }
+ if(!c)h+=eggHTML();
+ var ks=Object.keys(S.ranges);
+ h+='<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Price by weight</h3><p class="mute" style="margin-top:0">Set the selling price for each weight range. The app picks the price that fits the weight of the piece. For a draft, it uses the weight after frying.</p><div style="'+G+'"><label class="mute">Protein<input id="rn" value="'+esc(c?c.name:"")+'" placeholder="e.g. Chicken"></label><label class="mute">From (kg)<input id="rf" type="number" min="0" step="any"></label><label class="mute">To (kg)<input id="rt" type="number" min="0" step="any"></label><label class="mute">Selling price (\u20A6)<input id="rp" type="number" min="0"></label></div><button class="pri" onclick="addRange()">Save range</button>';
+ if(!ks.length)h+='<p class="mute">No ranges yet. Example: Chicken, 0.3 to 0.5 kg, \u20A61,500.</p>';
+ ks.forEach(function(k,ki){S.ranges[k].forEach(function(r,i){h+='<div class="row"><span>'+esc(r.name)+': '+r.from+' to '+r.to+' kg</span><span>'+N(r.price)+' <button class="quiet" onclick="delRange('+ki+','+i+')">Delete</button></span></div>'})});
+ return h+'</div>';
+}
+function startCut(){
+ var n=$("#xn").value.trim(),k=parseFloat($("#xk").value),p=parseFloat($("#xp").value);if($("#xm").value==="piece"){var t=parseFloat($("#xt").value);if(!n||!(t>0)){alert("Enter the name and the total you paid.");return}S.buys.push({id:S.bid++,time:Date.now(),name:n,kind:KINDS[0],qty:"1",unit:"bought by amount",cost:t});S.cut={id:S.bid++,name:n,kg:0,cpk:0,mode:"piece",paid:t};save();render();return}
+ if(!n||!(k>0)||isNaN(p)){alert("Enter the protein, the total kilos and the price per kilo.");return}
+ S.buys.push({id:S.bid++,time:Date.now(),name:n,kind:KINDS[0],qty:String(k),unit:"kg at "+N(p)+" per kg",cost:Math.round(k*p)});
+ S.cut={id:S.bid++,name:n,kg:k,cpk:p,mode:$("#xm").value};save();render();
+}
+function rangeFor(n,w){return (S.ranges[n.toLowerCase()]||[]).filter(function(x){return w>=x.from&&w<=x.to})[0]||null}
+function delPiece(id){
+ var p=S.pieces.filter(function(x){return x.id===id})[0];if(!p)return;
+ var it=S.items.filter(function(i){return i.name===p.item&&i.price===p.price})[0];
+ if(it&&it.stock!==null)it.stock=Math.max(0,it.stock-(p.n||1));
+ S.pieces=S.pieces.filter(function(x){return x.id!==id});save();render();
+}
+function endCut(){if(S.cut&&S.pend.prot.some(function(e){return e.cut===S.cut.id})){alert("You have pieces waiting to be saved. Tap Save all first.");return}S.cut=null;save();render()}
+function addRange(){
+ var n=$("#rn").value.trim(),f=parseFloat($("#rf").value),t=parseFloat($("#rt").value),p=parseFloat($("#rp").value);
+ if(!n||isNaN(f)||isNaN(t)||isNaN(p)||t<f){alert("Enter the protein, a weight range (From is less than To) and a price.");return}
+ var k=n.toLowerCase();(S.ranges[k]=S.ranges[k]||[]).push({name:n,from:f,to:t,price:p});
+ S.ranges[k].sort(function(a,b){return a.from-b.from});save();render();
+}
+function delRange(ki,i){var k=Object.keys(S.ranges)[ki];S.ranges[k].splice(i,1);if(!S.ranges[k].length)delete S.ranges[k];save();render()}
+function shrinkLine(ps){var r=0,f=0,n=0;ps.forEach(function(p){if(p.fw>0){r+=p.w;f+=p.fw;n++}});return n?'<p class="mute" style="margin-top:0">After frying, '+n+(n>1?' pieces':' piece')+' weighed '+(Math.round(f*1000)/1000)+' kg from '+(Math.round(r*1000)/1000)+' kg raw. Average shrink: '+Math.round((r-f)/r*100)+'%.</p>':''}
+function setFried(id,v){var p=S.pieces.filter(function(x){return x.id===id})[0];if(!p)return;var n=parseFloat(v);p.fw=n>0?n:null;save();render()}
+var ING=["Flour","Sugar","Yeast","Milk","Butter","Salt","Egg","Baking powder","Nutmeg","Plantain","Potato","Fish","Oil"];
+function addRow(){sd.rows.push({n:"",q:"",u:"",c:""});render()}
+function rmRow(i){sd.rows.splice(i,1);if(!sd.rows.length)sd.rows.push({n:"",q:"",u:"",c:""});render()}
+function fixS(){pendInit();S.items=S.items||[];S.sales=S.sales||[];S.buys=S.buys||[];S.batches=S.batches||[];S.snacks=S.snacks||[];S.recipes=S.recipes||{};S.ingr=S.ingr||{};S.drafts=S.drafts||[];S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;S.nid=S.nid||1;S.n=S.n||1;S.pins=S.pins||{admin:"1234",staff:"0000"};S.shop=S.shop||"OrituFoodSpot";S.foot=S.foot||""}
+function exportData(){
+ var name="restaurant-pos-backup-"+ymd(Date.now())+".json",b=new Blob([JSON.stringify(S)],{type:"application/json"});
+ function plain(){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);alert("Backup saved. Look in your Downloads folder.")}
+ if(window.showSaveFilePicker){
+  window.showSaveFilePicker({suggestedName:name,types:[{description:"Backup file",accept:{"application/json":[".json"]}}]}).then(function(h){return h.createWritable().then(function(w){return w.write(b).then(function(){return w.close()})})}).then(function(){alert("Backup saved.")}).catch(function(e){if(e&&e.name==="AbortError")return;plain()});
+  return;
+ }
+ try{
+  var f=new File([b],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Restaurant POS backup"}).catch(function(){});return}
+ }catch(e){}
+ plain();
+}
+function copyData(){try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){alert("Backup copied. Paste it into a note or email to keep it safe.")},function(){alert("Could not copy. Use Download backup instead.")})}catch(e){alert("Could not copy. Use Download backup instead.")}}
+function showBackup(){var e=$("#bo");if(!e)return;e.style.display="block";e.value=JSON.stringify(S);e.focus();e.select();try{e.setSelectionRange(0,e.value.length)}catch(x){}alert("Backup text is selected. Press and hold, then tap Copy.")}
+function restoreText(){
+ var t=($("#bt").value||"").trim();if(!t){alert("Paste the backup text first.");return}
+ try{var d=JSON.parse(t);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That text is not a valid backup.")}
+}
+function importData(inp){
+ var f=inp.files&&inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That file is not a valid backup.")}};
+ r.onerror=function(){alert("Could not read that file.")};
+ r.readAsText(f);
+}
+var bk=false;
+function bkHTML(){return '<div class="overlay" onclick="if(event.target===this){bk=false;render()}"><div class="panel" style="max-width:380px;width:100%"><h3 style="margin-bottom:6px">Where do you want to save the backup?</h3><p class="mute" style="margin-top:0">Pick one.</p><button class="pri" style="width:100%;margin-bottom:8px" onclick="bk=false;render();driveBackup()">Upload to Google Drive</button><button style="width:100%;margin-bottom:8px" onclick="bk=false;render();exportData()">Download to this device</button><button class="quiet" style="width:100%" onclick="bk=false;render()">Cancel</button></div></div>'}
+function saveGoogle(){S.gmail=$("#gm").value.trim();S.gcid=$("#gc").value.trim();save();alert("Google settings saved.");render()}
+function loadGIS(cb){if(window.google&&google.accounts&&google.accounts.oauth2){cb();return}var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=cb;s.onerror=function(){alert("Could not reach Google. Check your internet connection.")};document.head.appendChild(s)}
+function driveBackup(){
+ if(!S.gcid){alert("Add your Google Client ID in Settings, under Google Drive, first.");return}
+ if(!navigator.onLine){alert("You are offline. Download to this device now, or try Google Drive when the internet is back.");return}
+ loadGIS(function(){
+  var tc=google.accounts.oauth2.initTokenClient({client_id:S.gcid,scope:"https://www.googleapis.com/auth/drive.file",hint:S.gmail||undefined,callback:function(r){if(r.error){alert("Google sign-in failed: "+r.error);return}uploadDrive(r.access_token)},error_callback:function(){alert("Google sign-in was closed or blocked. Allow pop-ups for this site and try again.")}});
+  tc.requestAccessToken({prompt:""});
+ });
+}
+function findFolder(tok){
+ var q=encodeURIComponent("name='Restaurant POS Backups' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+ return fetch("https://www.googleapis.com/drive/v3/files?q="+q+"&fields=files(id)",{headers:{Authorization:"Bearer "+tok}}).then(function(r){return r.json()}).then(function(d){
+  if(d.files&&d.files.length)return d.files[0].id;
+  return fetch("https://www.googleapis.com/drive/v3/files?fields=id",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({name:"Restaurant POS Backups",mimeType:"application/vnd.google-apps.folder"})}).then(function(r){return r.json()}).then(function(f){return f.id});
+ });
+}
+function uploadDrive(tok){
+ var name="restaurant-pos-backup-"+ymd(Date.now())+".json";
+ alert("Uploading to Google Drive...");
+ findFolder(tok).then(function(fid){
+  var bd="pos"+Date.now(),body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:name,parents:[fid]})+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+JSON.stringify(S)+"\r\n--"+bd+"--";
+  return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"multipart/related; boundary="+bd},body:body});
+ }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(){alert("Backed up to Google Drive, in the folder Restaurant POS Backups.")}).catch(function(){alert("Drive backup failed. Check the Client ID and that the Drive API is turned on, or download to your device instead.")});
+}
+function reportText(){
+ var d=per==="day",ts=S.sales.filter(function(s){return inPer(s.time,0)&&!s.void}),tot=0,by={},sp=0,sh=0;
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;if(b.kind===KINDS[1])sh+=b.cost}});
+ var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m}).slice(0,5);
+ var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent (purchases and expenses): "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh)+wasteLine();
+ if(ks.length){t+="\n\nBest sellers:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
+ var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
+ if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
+ return t;
+}
+function copyText(t){try{navigator.clipboard.writeText(t).then(function(){alert("Report copied. Paste it into WhatsApp or email.")},function(){alert(t)})}catch(e){alert(t)}}
+function sendReport(){var t=reportText();try{if(navigator.share){navigator.share({title:S.shop+" report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
+function waReport(){window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank")}
+function repBar(){
+ if(role!=="staff")return "";
+ return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendStaffReport()">Send sales report (today)</button><button onclick="waStaffReport()">WhatsApp</button></div>';
+}
+function staffReportText(){
+ var k=dayKey(Date.now()),ts=S.sales.filter(function(s){return dayKey(s.time)===k&&!s.void}),tot=0,by={};
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
+ var t=S.shop+" sales report: "+new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"})+"\n\nSales: "+N(tot)+"\nOrders: "+ts.length;
+ if(ks.length){t+="\n\nItems sold:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
+ var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
+ if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
+ return t;
+}
+function sendStaffReport(){var t=staffReportText();try{if(navigator.share){navigator.share({title:S.shop+" sales report",text:t}).catch(function(){});return}}catch(e){}copyText(t)}
+function waStaffReport(){window.open("https://wa.me/?text="+encodeURIComponent(staffReportText()),"_blank")}
+var EXP=["Transport to market","Delivery rider","Gas","Electricity","Salaries","Rent","Repairs","Other"];
+function expHTML(){
+ var h=pendHTML("exp")+'<div class="panel"><h3 style="margin-bottom:4px">Record an expense</h3><p class="mute" style="margin-top:0">Transport to the market, gas, electricity, salaries, rent and so on. These are counted in your daily and monthly reports.</p><div style="'+G+'"><label class="mute">Type<select id="et">'+EXP.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select></label><label class="mute">Amount paid (\u20A6)<input id="ea" type="number" min="0"></label><label class="mute">Note, optional<input id="en" placeholder="e.g. keke to Mile 12"></label><label class="mute">Date<input id="ed" type="date" value="'+ymd(Date.now())+'"></label></div><button class="pri" onclick="stageExp()">Add to list</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent expenses</h3>';
+ var l=S.buys.filter(function(b){return b.kind.indexOf("Expense: ")===0}).sort(function(a,b){return b.time-a.time}).slice(0,20);
+ if(!l.length)h+='<p class="mute">No expenses recorded yet.</p>';
+ l.forEach(function(b){h+='<div class="row"><span><b>'+esc(b.name)+'</b><div class="mute">'+esc(b.kind.slice(9))+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+N(b.cost)+' <button class="quiet" onclick="delBuy('+b.id+')">'+(arm==="b"+b.id?"Tap again to delete":"Delete")+'</button></span></div>'});
+ return h+'</div>';
+}
+function R2(x){return Math.round(x*100)/100}
+function autoCost(r,f){
+ if(r.a===false)return;
+ var g=S.ingr[(r.n||"").trim().toLowerCase()],q=parseFloat(r.q);if(f&&g&&!(r.u||"").trim())r.u=g.unit;
+ if(g&&q>0&&(!(r.u||"").trim()||r.u.trim().toLowerCase()===g.unit.toLowerCase()))r.c=String(Math.round(q*g.cpu));else r.c="";
+}
+function rowHint(r){
+ var g=S.ingr[(r.n||"").trim().toLowerCase()];
+ if(!g)return "";
+ var u=(r.u||"").trim().toLowerCase();
+ if(u&&u!==g.unit.toLowerCase())return g.name+" is priced per "+g.unit+". Type "+g.unit+" as the measure to get the cost automatically.";
+ return g.name+": "+N(R2(g.cpu))+" per "+g.unit+(r.c!==""&&r.a!==false?" \u00B7 this row costs "+N(r.c):"");
+}
+function mixUp(){var e=document.getElementById("mt");if(e)e.textContent=mixInfo()}
+function rowCalc(i,f){var r=sd.rows[i];autoCost(r,f);var e=document.getElementById("rc"+i),m=document.getElementById("rm"+i),u=document.getElementById("ru"+i);if(e)e.value=r.c;if(u&&f)u.value=r.u||"";if(m)m.textContent=rowHint(r);mixUp()}
+function ingrHTML(){
+ var h='<div class="panel"><h3 style="margin-bottom:4px">Buy a snack ingredient</h3><p class="mute" style="margin-top:0">Enter what you paid and how much it gave you. For flour, that may be the cups in one paint rubber. For plantain or potatoes, it may be the number of pieces or the kilos. The app works out the price of one cup (or piece, or kilo) and uses it automatically in your snack batches. It also saves the purchase as spending.</p><div style="'+G+'"><label class="mute">Ingredient<input id="gn" list="ing" placeholder="e.g. Flour"></label><label class="mute">What you bought<input id="gb" placeholder="e.g. 1 paint rubber"></label><label class="mute">Total paid (\u20A6)<input id="gp" type="number" min="0"></label><label class="mute">Total amount it gave<input id="gq" type="number" min="0" step="any"></label><label class="mute">Measure (cup, kg, piece)<input id="gu" value="cup"></label><label class="mute">Weight in kg (optional)<input id="gw" type="number" min="0" step="any"></label></div><button class="pri" onclick="addIngr()">Save ingredient price</button>';
+ var ks=Object.keys(S.ingr);
+ if(ks.length)h+='<h3 style="margin:14px 0 4px">Saved ingredient prices</h3>';
+ ks.forEach(function(k,ki){var g=S.ingr[k];h+='<div class="row"><span><b>'+esc(g.name)+'</b><div class="mute">'+N(R2(g.cpu))+' per '+esc(g.unit)+' \u00B7 '+N(g.paid)+' for '+g.cups+' '+esc(g.unit)+(g.note?' ('+esc(g.note)+')':'')+(g.kg?' \u00B7 about '+Math.round(g.kg*1000/g.cups)+' g per '+esc(g.unit):'')+'</div></span><button class="quiet" onclick="delIngr('+ki+')">'+(arm==="g"+ki?"Tap again to delete":"Delete")+'</button></div>'});
+ return h+'</div>';
+}
+function addIngr(){
+ var n=$("#gn").value.trim(),p=parseFloat($("#gp").value),q=parseFloat($("#gq").value),u=$("#gu").value.trim()||"cup",w=parseFloat($("#gw").value),b=$("#gb").value.trim();
+ if(!n||isNaN(p)||!(q>0)){alert("Enter the ingredient, what you paid and how much it gave.");return}
+ S.ingr[n.toLowerCase()]={name:n,unit:u,cpu:p/q,cups:q,paid:p,kg:isNaN(w)?null:w,note:b,time:Date.now()};
+ S.buys.push({id:S.bid++,time:Date.now(),name:n,kind:KINDS[3],qty:b||String(q),unit:b?"":u,cost:p});alert("Saved "+n+": "+N(R2(p/q))+" per "+u+".");
+ save();render();
+}
+function delIngr(ki){var k=Object.keys(S.ingr)[ki];if(arm!=="g"+ki){arm="g"+ki;render();return}arm=null;delete S.ingr[k];save();render()}
+var sd={prod:"",rows:[{n:"",q:"",u:"",c:""}],outs:{},edit:0};
+var nv={name:"",rows:[{t:"Piece",p:"",g:""}]};
+var VT=["Piece","Sachet","Pouch","Jar","Pack"];
+function vlabel(v){return (v.vt||"Piece")+(v.g?" "+v.g+" g":"")}
+function sprods(){var m={},o=[];S.items.forEach(function(i){if(i.cat!=="Snacks")return;var k=i.sn||i.name;if(!m[k]){m[k]={name:k,vars:[]};o.push(m[k])}m[k].vars.push(i)});return o}
+function curProd(){return sprods().filter(function(p){return p.name===sd.prod})[0]||null}
+function alloc(tc,p){
+ var r={};
+ if(!p||!(tc>0))return r;
+ var vs=p.vars.filter(function(v){return parseInt(sd.outs[v.id],10)>0});
+ if(!vs.length)return r;
+ if(vs.length===1){r[vs[0].id]=tc/parseInt(sd.outs[vs[0].id],10);return r}
+ if(vs.every(function(v){return v.g>0})){var tg=0;vs.forEach(function(v){tg+=parseInt(sd.outs[v.id],10)*v.g});vs.forEach(function(v){r[v.id]=tc/tg*v.g})}
+ return r;
+}
+function mixInfo(){
+ var t=0,h=false;sd.rows.forEach(function(r){var c=parseFloat(r.c);if(!isNaN(c)){t+=c;h=true}});
+ if(!h||!(t>0))return "";
+ var p=curProd(),a=alloc(t,p),s="Mix cost: "+N(t);
+ if(p)p.vars.forEach(function(v){if(a[v.id])s+=" \u00B7 "+vlabel(v)+": about "+N(Math.round(a[v.id]))+" each"});
+ return s;
+}
+function addVar(){nv.rows.push({t:"Piece",p:"",g:""});render()}
+function rmVar(i){nv.rows.splice(i,1);if(!nv.rows.length)nv.rows.push({t:"Piece",p:"",g:""});render()}
+function saveSnackDef(){
+ var n=nv.name.trim(),rs=nv.rows.filter(function(r){return String(r.p).trim()!==""&&parseFloat(r.p)>=0});
+ if(!n||!rs.length){alert("Enter the snack name and a price for at least one size.");return}
+ rs.forEach(function(r){
+  var g=parseFloat(r.g)>0?parseFloat(r.g):null,pr=parseFloat(r.p);
+  var m=S.items.filter(function(i){return i.cat==="Snacks"&&(i.sn||i.name)===n&&(i.vt||"Piece")===r.t&&(i.g||null)===g})[0];
+  if(m){m.price=pr;return}
+  var v={id:S.nid++,price:pr,cat:"Snacks",stock:0,sn:n,vt:r.t,g:g};
+  v.name=(r.t==="Piece"&&!g)?n:n+" ("+r.t.toLowerCase()+(g?", "+g+" g":"")+")";
+  S.items.push(v);
+ });
+ nv={name:"",rows:[{t:"Piece",p:"",g:""}]};sd.prod=n;sd.outs={};save();render();alert("Saved "+n+": "+rs.length+(rs.length===1?" size.":" sizes."));
+}
+function snackSetup(ps){
+ var h='<div class="panel"><h3 style="margin-bottom:4px">Your snacks</h3><p class="mute" style="margin-top:0">Add each snack you sell, such as Doughnut, Chin chin, Plantain chips, Potato chips or Fish pie. Then add how you sell it: by the piece, or in a sachet, pouch or jar. Each size has its own price, and the grams are optional.</p>';
+ if(!ps.length)h+='<p class="mute">No snacks yet. Add your first one below.</p>';
+ ps.forEach(function(p){h+='<div class="row"><span><b>'+esc(p.name)+'</b><div class="mute">'+p.vars.map(function(v){return esc(vlabel(v))+" "+N(v.price)+(v.stock!==null?" ("+v.stock+" left)":"")}).join(" \u00B7 ")+'</div></span></div>'});
+ var sug=["Doughnut","Chin chin","Plantain chips","Potato chips","Fish pie","Meat pie","Puff puff"];
+ h+='<h3 style="margin:14px 0 6px">Add a snack or a new size</h3><datalist id="snl">'+sug.map(function(x){return '<option value="'+x+'">'}).join("")+'</datalist><label class="mute">Snack name<input list="snl" placeholder="e.g. Chin chin" value="'+esc(nv.name)+'" oninput="nv.name=this.value"></label>';
+ nv.rows.forEach(function(r,i){
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:8px 0;align-items:end"><label class="mute" style="font-size:.78rem">Sold as<select onchange="nv.rows['+i+'].t=this.value">'+VT.map(function(t){return '<option'+(t===r.t?' selected':'')+'>'+t+'</option>'}).join("")+'</select></label><label class="mute" style="font-size:.78rem">Price (\u20A6)<input type="number" min="0" value="'+esc(r.p)+'" oninput="nv.rows['+i+'].p=this.value"></label><label class="mute" style="font-size:.78rem">Grams (optional)<input type="number" min="0" value="'+esc(r.g)+'" oninput="nv.rows['+i+'].g=this.value"></label><button class="quiet" onclick="rmVar('+i+')">Remove</button></div>'});
+ h+='<button onclick="addVar()">Add another size</button> <button class="pri" onclick="saveSnackDef()">Save snack</button><p class="mute">The sizes appear on the Till as buttons. Choose the same snack name again to add or change a size.</p></div>';
+ return h;
+}
+function snackHTML(){
+ var ps=sprods(),pp=curProd();
+ var io='<option value="">Choose snack</option>'+ps.map(function(p){return '<option value="'+esc(p.name)+'"'+(p.name===sd.prod?' selected':'')+'>'+esc(p.name)+'</option>'}).join("");
+ var nm=ING.concat(Object.keys(S.ingr).map(function(k){return S.ingr[k].name}));
+ var h=snackSetup(ps)+ingrHTML()+'<div class="panel" id="sform" style="margin-top:14px"><h3 style="margin-bottom:4px">'+(sd.edit?"Edit snack batch":"Make a snack batch")+'</h3><p class="mute" style="margin-top:0">Choose the snack, list what you measured into the mix, then enter how many of each size you made. The pieces are added to the till count, and the app remembers the ingredients for next time.</p><datalist id="ing">'+nm.map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist><label class="mute">Snack<select onchange="pickSnack(this.value)">'+io+'</select></label><h3 style="margin:14px 0 6px">Ingredients measured</h3>';
+ sd.rows.forEach(function(r,i){
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:8px;align-items:center"><label class="mute" style="font-size:.78rem">Ingredient<input list="ing" placeholder="e.g. Flour" value="'+esc((autoCost(r,1),r.n))+'" oninput="sd.rows['+i+'].n=this.value;rowCalc('+i+',1)"></label><label class="mute" style="font-size:.78rem">How many<input inputmode="decimal" placeholder="e.g. 4 or 0.5" value="'+esc(r.q)+'" oninput="sd.rows['+i+'].q=this.value;rowCalc('+i+')"></label><label class="mute" style="font-size:.78rem">Measure<input id="ru'+i+'" placeholder="cup, tbsp" value="'+esc(r.u)+'" oninput="sd.rows['+i+'].u=this.value;rowCalc('+i+')"></label><label class="mute" style="font-size:.78rem">Cost (automatic)<input id="rc'+i+'" type="number" min="0" value="'+esc(r.c)+'" oninput="sd.rows['+i+'].c=this.value;sd.rows['+i+'].a=false;mixUp()"></label><button class="quiet" onclick="rmRow('+i+')">Remove</button><div class="mute" id="rm'+i+'" style="grid-column:1/-1;font-size:.82rem">'+rowHint(r)+'</div></div>'});
+ h+='<button onclick="addRow()">Add ingredient</button><h3 style="margin:14px 0 6px">How many did you make?</h3>';
+ if(!pp)h+='<p class="mute">Choose a snack above to see its sizes.</p>';
+ else pp.vars.forEach(function(v){h+='<label class="mute" style="display:block;margin-bottom:8px">'+esc(vlabel(v))+' made<input type="number" min="0" placeholder="0" value="'+esc(sd.outs[v.id]||"")+'" oninput="sd.outs['+v.id+']=this.value;mixUp()"></label>'});
+ h+='<p class="mute" id="mt" style="margin:10px 0 0">'+mixInfo()+'</p><button class="pri" style="margin-top:12px" onclick="saveSnack()">'+(sd.edit?"Save changes":"Save batch")+'</button>'+(sd.edit?' <button onclick="cancelEdit()">Cancel</button>':'')+'</div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent snack batches</h3>';
+ if(!S.snacks.length)h+='<p class="mute">No snack batches yet.</p>';
+ S.snacks.slice(-8).reverse().forEach(function(b){
+  var made=b.outs?b.outs.map(function(o){return o.n+" "+esc(o.l)}).join(", "):b.made+" made";
+  var each=(b.cost>0&&(!b.outs||b.outs.length===1))?" \u00B7 costs "+N(Math.round(b.cost/b.made))+" each":"";
+  h+='<div class="row"><span><b>'+esc(b.prod||b.item)+': '+made+'</b><div class="mute">'+b.ings.map(function(g){return esc((g.q?g.q+" "+(g.u||"")+" ":"")+g.n)}).join(", ")+each+" \u00B7 "+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span>'+(b.cost>0?N(b.cost):"")+' <button class="quiet" onclick="editSnack('+b.id+')">Edit</button></span></div>'});
+ return h+'</div>';
+}
+function pickSnack(v){sd.prod=v;sd.outs={};var r=S.recipes[v];if(r)sd.rows=cl(r);render()}
+function saveSnack(){
+ var p=curProd(),rows=sd.rows.filter(function(r){return r.n.trim()});
+ var os=p?p.vars.filter(function(v){return parseInt(sd.outs[v.id],10)>0}):[];
+ if(!p||!os.length||!rows.length){alert("Choose the snack, add at least one ingredient, and enter how many of each size you made.");return}
+ var tc=0,hc=false;rows.forEach(function(r){var c=parseFloat(r.c);if(!isNaN(c)){tc+=c;hc=true}});
+ var old=sd.edit?S.snacks.filter(function(x){return x.id===sd.edit})[0]:null;
+ if(old){
+  if(old.outs){old.outs.forEach(function(o){var it=find(o.id);if(it&&it.stock!==null)it.stock=Math.max(0,it.stock-o.n)})}
+  else{var li=S.items.filter(function(i){return i.name===old.item})[0];if(li&&li.stock!==null)li.stock=Math.max(0,li.stock-old.made)}
+ }
+ var a=alloc(tc,p),outs=[],made=0;
+ os.forEach(function(v){var n=parseInt(sd.outs[v.id],10);v.stock=(v.stock||0)+n;if(a[v.id])v.cpu=Math.round(a[v.id]);outs.push({id:v.id,l:vlabel(v),n:n});made+=n});
+ var rec={prod:p.name,item:p.name,made:made,outs:outs,cost:hc&&tc>0?tc:null,ings:cl(rows)};
+ if(old){for(var k in rec)old[k]=rec[k]}else{rec.id=S.bid++;rec.time=Date.now();S.snacks.push(rec)}
+ S.recipes[p.name]=rows.map(function(r){return{n:r.n,q:r.q,u:r.u,c:""}});
+ sd={prod:p.name,rows:cl(S.recipes[p.name]),outs:{},edit:0};alert("Batch saved: "+made+" "+p.name+" added to the till count.");
+ save();render();
+}
+function editSnack(id){
+ var b=S.snacks.filter(function(x){return x.id===id})[0];if(!b)return;
+ var pn=b.prod||b.item,o={};
+ if(b.outs)b.outs.forEach(function(x){o[x.id]=String(x.n)});
+ else{var it=S.items.filter(function(i){return i.cat==="Snacks"&&(i.sn||i.name)===pn})[0];if(it)o[it.id]=String(b.made)}
+ sd={prod:pn,rows:cl(b.ings).map(function(g){return {n:g.n,q:g.q,u:g.u,c:""}}),outs:o,edit:id};
+ render();var e=document.getElementById("sform");if(e)e.scrollIntoView();
+}
+function cancelEdit(){sd={prod:"",rows:[{n:"",q:"",u:"",c:""}],outs:{},edit:0};render()}
+function wholeHTML(c){
+ var ps=S.pieces.filter(function(p){return p.cut===c.id}),n=0,ex=0,tc=c.mode==="piece"?c.paid:Math.round(c.kg*c.cpk);
+ ps.forEach(function(p){n+=p.n;ex+=p.n*p.price});
+ var h=pendHTML("prot")+'<div class="panel"><h3>'+esc(c.name)+': '+(c.mode==="piece"?"sold per piece":"whole pieces")+'</h3><p class="mute" style="margin:4px 0 10px">'+(c.mode==="piece"?"Paid "+N(tc)+".":c.kg+" kg bought at "+N(c.cpk)+" per kg ("+N(tc)+").")+' Add the pieces you got. If some sell for more, add each price as its own line.</p><div style="'+G+'">'+(c.mode==="piece"?'<label class="mute">Add to an item you already have (optional)<select id="wx"><option value="">No, make a new item</option>'+S.items.filter(function(i){return !i.base&&!i.hid}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("")+'</select></label>':'')+'<label class="mute">Size or note (optional)<input id="wl" placeholder="e.g. big"></label><label class="mute">How many pieces<input id="wn" type="number" min="1"></label><label class="mute">Selling price each (\u20A6)<input id="wp" type="number" min="0"></label></div><button class="pri" onclick="stageWhole()">Add to list</button> <button class="quiet" onclick="endCut()">Finish</button>';
+ h+='<h3 style="margin:16px 0 4px">Added ('+n+' pieces)</h3>';
+ if(!ps.length)h+='<p class="mute">Nothing added yet.</p>';
+ ps.slice().reverse().forEach(function(p){h+='<div class="row"><span><b>'+p.n+' x '+esc(p.item)+'</b><div class="mute">sells at '+N(p.price)+' each</div></span><button class="quiet" onclick="delPiece('+p.id+')">Remove</button></div>'});
+ if(n)h+='<div class="total"><span>Expected sales</span><span>'+N(ex)+'</span></div><p class="mute" style="margin-top:-6px">Cost per piece: about '+N(Math.round(tc/n))+'. This is the raw price only. Frying oil and seasoning are not included.</p>';
+ return h+'</div>';
+}
+function draftsList(){
+ if(!S.drafts.length)return "";
+ var h='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Saved drafts</h3>';
+ S.drafts.forEach(function(d,i){
+  var ps=S.pieces.filter(function(p){return p.cut===d.id}),rd=ps.filter(function(p){return p.fw>0&&!p.item}).length,wt=ps.filter(function(p){return !(p.fw>0)&&!p.item}).length;
+  h+='<div class="row"><span><b>'+esc(d.name)+'</b><div class="mute">'+d.kg+' kg \u00B7 '+ps.length+' pieces weighed \u00B7 '+wt+' waiting for fried weight'+(rd?' \u00B7 '+rd+' ready':'')+'</div></span><button class="pri" onclick="openDraft('+i+')">Open</button></div>';
+ });
+ return h+'</div>';
+}
+function parkCut(){if(!S.cut)return;if(S.pend.prot.some(function(e){return e.cut===S.cut.id})){alert("You have pieces waiting to be saved. Tap Save all first.");return}S.drafts.push(S.cut);S.cut=null;save();render();alert("Saved as a draft. Open it from Saved drafts when you are ready.")}
+function openDraft(i){if(S.cut)S.drafts.push(S.cut);S.cut=S.drafts.splice(i,1)[0];save();render()}
+function draftHTML(c){
+ var ps=S.pieces.filter(function(p){return p.cut===c.id}),w=0,rd=0;
+ ps.forEach(function(p){w+=p.w;if(!p.item&&p.fw>0)rd++});
+ var h='<div class="panel"><h3>'+esc(c.name)+': draft</h3><p class="mute" style="margin:4px 0 10px">'+c.kg+' kg bought at '+N(c.cpk)+' per kg ('+N(Math.round(c.kg*c.cpk))+'). Weighed raw so far '+(Math.round(w*1000)/1000)+' kg. Left to weigh '+(Math.round((c.kg-w)*1000)/1000)+' kg. Nothing goes on the till until you add the fried weight and tap Add to the till.</p><div style="'+G+'"><label class="mute">Raw weight of this piece (kg)<input id="pw" type="number" min="0" step="any" placeholder="e.g. 0.45" onkeydown="if(event.keyCode==13)addPiece()"></label></div><button class="pri" onclick="addPiece()">Add piece</button> <button onclick="parkCut()">Save as draft</button> <button class="quiet" onclick="endCut()">Finish</button>';
+ h+='<h3 style="margin:16px 0 4px">Pieces ('+ps.length+')</h3>';
+ if(!ps.length)h+='<p class="mute">Weigh each raw piece and add it. Then tap Save as draft, boil and fry the chicken, and come back to weigh each piece again after frying.</p>';
+ ps.forEach(function(p){
+  var r=p.fw>0?rangeFor(c.name,p.fw):null,st;
+  if(p.item)st='On the till at '+N(p.price)+' \u00B7 '+esc(p.item);
+  else if(!(p.fw>0))st='Waiting for the fried weight';
+  else if(r)st='Ready: '+N(r.price)+' ('+r.from+' to '+r.to+' kg)';
+  else st='No price range covers '+p.fw+' kg';
+  h+='<div class="row"><span><b>'+p.w+' kg raw</b><div class="mute">Cost share '+N(p.cost)+' \u00B7 '+st+'</div></span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" step="any" style="width:100px" placeholder="Fried kg" value="'+(p.fw||'')+'" aria-label="Weight after frying in kilos" '+(p.item?'disabled ':'')+'onchange="setFried('+p.id+',this.value)">'+(p.item?'':'<button class="quiet" onclick="delPiece('+p.id+')">Remove</button>')+'</span></div>';
+ });
+ if(rd)h+='<button class="pri" style="margin-top:12px" onclick="listReady()">Add '+rd+(rd>1?' ready pieces':' ready piece')+' to the till</button>';
+ if(ps.length)h+=shrinkLine(ps);
+ return h+'</div>';
+}
+function listReady(){
+ var c=S.cut,n=0,miss=0;
+ S.pieces.filter(function(p){return p.cut===c.id&&!p.item&&p.fw>0}).forEach(function(p){
+  var r=rangeFor(c.name,p.fw);
+  if(!r){miss++;return}
+  var nm=c.name+" ("+r.from+" to "+r.to+" kg)";
+  var m=S.items.filter(function(i){return i.name===nm&&i.price===r.price&&i.cat==="Proteins"})[0];
+  if(m)m.stock=(m.stock||0)+1;else S.items.push({id:S.nid++,name:nm,price:r.price,cat:"Proteins",stock:1});
+  p.item=nm;p.price=r.price;n++;
+ });
+ save();render();
+ if(miss)alert(miss+(miss>1?" pieces have":" piece has")+" no price range for the fried weight. Add a range under Price by weight, then tap again.");
+ else if(n)alert(n+(n>1?" pieces":" piece")+" added to the till.");
+}
+function pendInit(){S.pend=S.pend||{};["buy","batch","exp","item","prot","waste"].forEach(function(k){S.pend[k]=S.pend[k]||[]});S.waste=S.waste||[]}
+function pendN(t){var p=S.pend;return t==="buy"?p.buy.length+p.batch.length:t==="exp"?p.exp.length:t==="items"?p.item.length:t==="prot"?p.prot.length:t==="waste"?p.waste.length:0}
+function tabLabel(t,l){var n=pendN(t);return n?l+" ("+n+")":l}
+function rmPend(k,i){S.pend[k].splice(i,1);save();render()}
+function pendHTML(tab){
+ var rows=[],p=S.pend;
+ if(tab==="buy"){
+  p.buy.forEach(function(e,i){rows.push(["buy",i,e.n,(e.q?e.q+" "+e.u+" \u00B7 ":"")+e.kind.split(" (")[0],N(e.c)])});
+  p.batch.forEach(function(e,i){var it=find(e.id);rows.push(["batch",i,"Batch: "+(it?it.name:"dish"),e.p+" portions"+(e.c!=null?" \u00B7 ingredients "+N(e.c):""),""])});
+ }else if(tab==="exp"){
+  p.exp.forEach(function(e,i){rows.push(["exp",i,e.n||e.t,e.t+" \u00B7 "+e.d,N(e.a)])});
+ }else if(tab==="items"){
+  p.item.forEach(function(e,i){rows.push(["item",i,e.name,e.cat+(e.stock!=null?" \u00B7 count "+e.stock:"")+(e.base?" \u00B7 uses "+e.f+" of "+(find(e.base)?find(e.base).name:"another item"):""),N(e.price)])});
+ }else if(tab==="prot"){
+  p.prot.forEach(function(e,i){rows.push(["prot",i,e.k==="whole"?e.n+" x "+e.nm:e.w+" kg piece",e.k==="whole"?"sells at "+N(e.p)+" each":"goes on the till as "+e.nm+" at "+N(e.p),""])});
+ }
+ if(tab==="waste")p.waste.forEach(function(e,i){rows.push(["waste",i,e.q+" x "+e.n,e.r+" \u00B7 "+e.d,""])});
+ if(!rows.length)return "";
+ var h='<div class="panel" style="margin-bottom:14px;border-color:var(--pepper)"><h3 style="margin-bottom:4px">Waiting to be saved ('+rows.length+')</h3><p class="mute" style="margin-top:0">These are not recorded yet. Check them, then tap Save all.</p>';
+ rows.forEach(function(r){h+='<div class="row"><span><b>'+esc(r[2])+'</b><div class="mute">'+esc(r[3])+'</div></span><span>'+r[4]+' <button class="quiet" onclick="rmPend(\''+r[0]+'\','+r[1]+')">Remove</button></span></div>'});
+ return h+'<button class="pri" style="width:100%;margin-top:10px" onclick="commit(\''+tab+'\')">Save all ('+rows.length+')</button></div>';
+}
+function commit(tab){
+ var p=S.pend,n=0,tot=0;
+ if(tab==="buy"){
+  p.buy.forEach(function(e){
+   S.buys.push({id:S.bid++,time:e.time||Date.now(),name:e.n,kind:e.kind,qty:e.q,unit:e.u,cost:e.c});tot+=e.c;n++;
+   if(e.t&&e.a>0){var it=find(e.t);if(it){it.stock=(it.stock||0)+e.a;it.cpu=Math.round(e.c/e.a)}}
+  });
+  p.batch.forEach(function(e){
+   var it=find(e.id);if(!it)return;
+   it.stock=(it.stock||0)+e.p;if(e.c!=null)it.cpu=Math.round(e.c/e.p);
+   S.batches.push({id:S.bid++,time:Date.now(),name:it.name,cost:e.c,portions:e.p,price:it.price});n++;
+  });
+  p.buy=[];p.batch=[];
+ }else if(tab==="exp"){
+  p.exp.forEach(function(e){S.buys.push({id:S.bid++,time:e.time,name:e.n||e.t,kind:"Expense: "+e.t,qty:"",unit:"",cost:e.a});tot+=e.a;n++});
+  p.exp=[];
+ }else if(tab==="items"){
+  p.item.forEach(function(e){S.items.push({id:S.nid++,name:e.name,price:e.price,cat:e.cat,stock:e.stock,base:e.base||null,f:e.f||null});n++});
+  p.item=[];
+ }else if(tab==="prot"){n=commitProt()}else if(tab==="waste"){n=commitWaste()}
+ save();render();
+ alert("Saved "+n+(n===1?" entry":" entries")+(tot?" ("+N(tot)+")":"")+".");
+}
+function commitProt(){
+ var c=S.cut,n=0,cuts={};
+ S.pend.prot.forEach(function(e){
+  var q=e.k==="whole"?e.n:1;
+  var m=e.to?find(e.to):S.items.filter(function(i){return i.name===e.nm&&i.price===e.p&&i.cat==="Proteins"})[0];if(e.to&&m)m.price=e.p;
+  if(m)m.stock=(m.stock||0)+q;else S.items.push({id:S.nid++,name:e.nm,price:e.p,cat:"Proteins",stock:q});
+  if(e.k==="whole")S.pieces.push({id:S.bid++,cut:e.cut,time:Date.now(),n:e.n,w:0,cost:0,price:e.p,item:e.nm});
+  else S.pieces.push({id:S.bid++,cut:e.cut,time:Date.now(),w:e.w,cost:e.cost,price:e.p,item:e.nm});
+  cuts[e.cut]=e.k;n++;
+ });
+ if(c&&(c.mode==="whole"||c.mode==="piece")&&cuts[c.id]){
+  var tot=0,ps=S.pieces.filter(function(x){return x.cut===c.id});
+  ps.forEach(function(x){tot+=x.n||0});
+  if(tot>0){var cpu=Math.round((c.mode==="piece"?c.paid:c.kg*c.cpk)/tot);ps.forEach(function(x){var it=S.items.filter(function(i){return i.name===x.item&&i.price===x.price})[0];if(it)it.cpu=cpu})}
+ }
+ S.pend.prot=[];return n;
+}
+function stageBuy(){
+ var n=$("#pn").value.trim(),c=parseFloat($("#pc").value);
+ if(!n||isNaN(c)){alert("Enter what you bought and what you paid.");return}
+ S.pend.buy.push({n:n,kind:$("#pk").value,q:$("#pq").value,u:$("#pu").value.trim(),c:c,t:$("#pt").value,a:parseInt($("#pa").value,10)||0,time:(function(){var d=$("#pd").value,t=d?new Date(d+"T12:00:00").getTime():Date.now();return isNaN(t)?Date.now():t})()});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function stageBatch(){
+ var id=$("#bd").value,c=parseFloat($("#bc").value),p=parseInt($("#bp").value,10);
+ if(!id||!(p>0)){alert("Choose the dish and enter how many portions you made.");return}
+ S.pend.batch.push({id:id,c:isNaN(c)?null:c,p:p});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function stageExp(){
+ var a=parseFloat($("#ea").value),t=$("#et").value,d=$("#ed").value,n=$("#en").value.trim();
+ if(isNaN(a)||a<=0){alert("Enter the amount you paid.");return}
+ var tm=d?new Date(d+"T12:00:00").getTime():Date.now();if(isNaN(tm))tm=Date.now();
+ S.pend.exp.push({t:t,a:a,n:n,time:tm,d:new Date(tm).toLocaleDateString("en-NG")});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function stageItem(){
+ var n=$("#nn").value.trim(),p=parseFloat($("#np").value);
+ if(!n||isNaN(p)){alert("Enter a name and a price.");return}
+ var s=$("#ns").value;
+ var nb=$("#nb").value,nf=parseInt($("#nf").value,10);if(nb&&!(nf>0)){alert("Enter how many of the other item it uses.");return}S.pend.item.push({name:n,price:p,cat:$("#nc").value,stock:nb?null:(s===""?null:parseInt(s,10)),base:nb?parseInt(nb,10):null,f:nb?nf:null});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function stageWhole(){
+ var c=S.cut,l=$("#wl").value.trim(),n=parseInt($("#wn").value,10),p=parseFloat($("#wp").value),xe=$("#wx"),xi=xe&&xe.value?find(xe.value):null;
+ if(xi&&isNaN(p))p=xi.price;
+ if(!(n>0)||isNaN(p)){alert("Enter how many pieces and the selling price each.");return}
+ S.pend.prot.push({k:"whole",cut:c.id,nm:xi?xi.name:c.name+" ("+(l||(c.mode==="piece"?"piece":"whole"))+")",n:n,p:p,to:xi?xi.id:null});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function addPiece(){
+ var c=S.cut,w=parseFloat($("#pw").value),o=parseFloat($("#po").value);
+ if(!(w>0)){alert("Enter the weight of the piece in kilos, for example 0.45.");return}
+ if(c.mode==="draft"){S.pieces.push({id:S.bid++,cut:c.id,time:Date.now(),w:w,cost:Math.round(w*c.cpk),price:null,item:null});save();render();var e0=$("#pw");if(e0)e0.focus();return}
+ var r=rangeFor(c.name,w),price=!isNaN(o)?o:(r?r.price:null);
+ if(price===null){alert("No price range covers "+w+" kg. Add a range below, or type a price for this piece.");return}
+ var nm=(r&&isNaN(o))?c.name+" ("+r.from+" to "+r.to+" kg)":c.name+" piece, "+w+" kg";
+ S.pend.prot.push({k:"cut",cut:c.id,nm:nm,w:w,cost:Math.round(w*c.cpk),p:price});
+ save();render();
+ var e=$("#pw");if(e)e.focus();
+}
+var pf={p:"month",q:""};
+function inPf(t){var d=new Date(),r=new Date(t);if(pf.p==="all")return true;if(pf.p==="today")return r.toDateString()===d.toDateString();return r.getFullYear()===d.getFullYear()&&r.getMonth()===d.getMonth()}
+function allListHTML(){
+ var q=pf.q.trim().toLowerCase(),cnt={};
+ S.buys.forEach(function(b){var k=b.name.toLowerCase()+"|"+b.cost+"|"+ymd(b.time);cnt[k]=(cnt[k]||0)+1});
+ var l=S.buys.filter(function(b){return inPf(b.time)&&(!q||(b.name+" "+b.kind).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.time-a.time}),tot=0,h="";
+ l.forEach(function(b){
+  tot+=b.cost;
+  var dup=cnt[b.name.toLowerCase()+"|"+b.cost+"|"+ymd(b.time)]>1;
+  h+='<div class="row"><span><b>'+esc(b.name)+'</b>'+(dup?' <span class="badge">Possible duplicate</span>':'')+'<div class="mute">'+esc(b.kind.split(" (")[0])+(b.qty?' \u00B7 '+esc(b.qty)+' '+esc(b.unit):'')+' \u00B7 '+new Date(b.time).toLocaleDateString("en-NG")+'</div></span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" style="width:110px" value="'+b.cost+'" aria-label="Amount paid" onchange="updBuy('+b.id+',this.value)"><button class="quiet" onclick="delBuy('+b.id+')">'+(arm==="b"+b.id?"Tap again to delete":"Delete")+'</button></span></div>';
+ });
+ if(!l.length)h='<p class="mute">Nothing found for this view.</p>';
+ return '<div class="total"><span>Total ('+l.length+(l.length===1?' entry':' entries')+')</span><span>'+N(tot)+'</span></div>'+h;
+}
+function histHTML(){
+ return '<div class="panel"><h3 style="margin-bottom:6px">Everything you spent</h3><p class="mute" style="margin-top:0">Every purchase and expense you saved. Entries with the same name, amount and day are marked, so you can find a double entry. Change an amount in its box, or delete the extra one.</p><div class="tabs" style="margin-bottom:10px">'+[["today","Today"],["month","This month"],["all","All"]].map(function(x){return '<button class="'+(pf.p===x[0]?"on":"")+'" onclick="setPf(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div><label class="mute">Search<input placeholder="e.g. tomatoes" value="'+esc(pf.q)+'" oninput="pf.q=this.value;var e=document.getElementById(\'pl\');if(e)e.innerHTML=allListHTML()"></label><div id="pl" style="margin-top:10px">'+allListHTML()+'</div></div>';
+}
+function setPf(p){pf.p=p;render()}
+function updBuy(id,v){var b=S.buys.filter(function(x){return x.id===id})[0],n=parseFloat(v);if(!b||isNaN(n)||n<0)return;b.cost=n;save();render()}
+function eggStock(){return S.items.filter(function(i){return i.hid&&i.egg})[0]||null}
+function ensureEgg(){var e=eggStock();if(!e){e={id:S.nid++,name:"Eggs (stock)",price:0,cat:"Proteins",stock:0,base:null,f:null,hid:true,egg:true};S.items.push(e);save()}return e}
+function eggHTML(){
+ var e=eggStock(),h='<div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Eggs</h3><p class="mute" style="margin-top:0">Buy eggs by the crate, then sell them boiled, fried or as sauce egg, each with its own price. All of them take eggs from the same count.</p>';
+ if(e)h+='<div class="row"><span>Eggs in stock</span><span><b>'+(e.stock||0)+'</b>'+(e.cpu?' \u00B7 cost about '+N(e.cpu)+' each':'')+'</span></div>';
+ h+='<h3 style="margin:12px 0 6px">Buy eggs</h3><div style="'+G+'"><label class="mute">Crates bought<input id="eq" type="number" min="0" step="any" placeholder="e.g. 2"></label><label class="mute">Eggs in one crate<input id="ep" type="number" min="1" value="30"></label><label class="mute">Total paid (\u20A6)<input id="ec" type="number" min="0"></label><label class="mute">Date<input id="ed2" type="date" value="'+ymd(Date.now())+'"></label></div><button class="pri" onclick="stageEgg()">Add to list</button>';
+ h+='<h3 style="margin:16px 0 6px">Ways you sell eggs</h3>';
+ var vs=e?S.items.filter(function(i){return i.base===e.id}):[];
+ if(!vs.length)h+='<p class="mute">None yet. Add boiled, fried or sauce egg below.</p>';
+ vs.forEach(function(v){h+='<div class="row"><span><b>'+esc(v.name)+'</b></span><span>'+N(v.price)+'</span></div>'});
+ h+='<div style="'+G+'"><label class="mute">Type<input id="et2" list="egt" placeholder="e.g. Boiled"></label><datalist id="egt"><option value="Boiled"><option value="Fried"><option value="Sauce"></datalist><label class="mute">Selling price each (\u20A6)<input id="ev" type="number" min="0"></label></div><button class="pri" onclick="stageEggType()">Add to list</button></div>';
+ return pendHTML("buy")+pendHTML("items")+h;
+}
+function stageEgg(){
+ var q=parseFloat($("#eq").value),per=parseInt($("#ep").value,10),c=parseFloat($("#ec").value),d=$("#ed2").value;
+ if(!(q>0)||!(per>0)||isNaN(c)){alert("Enter the crates, the eggs in a crate and what you paid.");return}
+ var e=ensureEgg(),tm=d?new Date(d+"T12:00:00").getTime():Date.now();if(isNaN(tm))tm=Date.now();
+ S.pend.buy.push({n:"Eggs",kind:KINDS[4],q:String(q),u:"crate",c:c,t:String(e.id),a:Math.round(q*per),time:tm});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function stageEggType(){
+ var t=$("#et2").value.trim(),p=parseFloat($("#ev").value);
+ if(!t||isNaN(p)){alert("Enter the type, like Boiled, and its price.");return}
+ var e=ensureEgg(),nm="Egg ("+t.toLowerCase()+")";
+ if(S.items.some(function(i){return i.name===nm})||S.pend.item.some(function(i){return i.name===nm})){alert("You already have "+nm+". Change its price on the Items tab.");return}
+ S.pend.item.push({name:nm,price:p,cat:"Proteins",stock:null,base:e.id,f:1});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+var dv={on:false,name:"",phone:"",addr:"",fee:""};
+function cartTotal(){var t=0;Object.keys(cart).forEach(function(id){var i=find(id);if(i)t+=cart[id]*i.price});return t}
+function dvUp(){var e=document.getElementById("gt");if(e)e.textContent=N(cartTotal()+(dv.on?(parseFloat(dv.fee)||0):0))}
+function delForm(){
+ var h='<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto;min-height:0" '+(dv.on?'checked':'')+' onchange="dv.on=this.checked;render()"> Delivery order</label>';
+ if(dv.on)h+='<div style="display:grid;gap:6px;margin-top:8px"><input placeholder="Customer name" value="'+esc(dv.name)+'" oninput="dv.name=this.value"><input inputmode="tel" placeholder="Phone number" value="'+esc(dv.phone)+'" oninput="dv.phone=this.value"><input placeholder="Delivery address" value="'+esc(dv.addr)+'" oninput="dv.addr=this.value"><input type="number" min="0" placeholder="Delivery fee (\u20A6)" value="'+esc(dv.fee)+'" oninput="dv.fee=this.value;dvUp()"></div>';
+ return h;
+}
+function delHTML(ts){
+ var d=ts.filter(function(s){return s.del});
+ if(!d.length)return "";
+ var f=0;d.forEach(function(s){f+=s.del.fee||0});
+ var h='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Delivery</h3><div class="row"><span>Delivery orders</span><span>'+d.length+'</span></div><div class="row"><span>Delivery fees collected</span><span>'+N(f)+'</span></div>';
+ d.slice(-5).reverse().forEach(function(s){h+='<div class="row"><span>#'+s.no+' \u00B7 '+esc(s.del.name||"Customer")+'<div class="mute">'+esc(s.del.addr||"")+'</div></span><span>'+N(s.total)+' <button class="quiet" onclick="openR('+s.time+')">View</button></span></div>'});
+ return h+'</div>';
+}
+var vr="";
+function revBox(s){return '<hr><input placeholder="Reason (optional)" value="'+esc(vr)+'" oninput="vr=this.value" style="margin-bottom:8px;color:#111;background:#fff;border-color:#ccc"><button style="width:100%;color:#c62828;background:#fff;border-color:#c62828" onclick="reverseSale('+s.time+')">'+(arm==="r"+s.time?"Tap again to reverse this sale":"Reverse this sale")+'</button>'}
+function reverseSale(t){
+ var s=S.sales.filter(function(x){return x.time===t})[0];
+ if(!s||s.void||role!=="admin")return;
+ if(arm!=="r"+t){arm="r"+t;render();return}
+ arm=null;var miss=[];
+ s.lines.forEach(function(l){
+  var i=l.id?find(l.id):null;
+  if(!i)i=S.items.filter(function(x){return x.name===l.name})[0];
+  if(!i){miss.push(l.name);return}
+  if(i.base){var b=find(i.base);if(b&&b.stock!==null)b.stock+=l.qty*(i.f||1)}
+  else if(i.stock!==null)i.stock+=l.qty;
+ });
+ s.void={time:Date.now(),by:role,reason:vr.trim()};vr="";view=null;save();render();
+ alert("Sale #"+s.no+" reversed."+(miss.length?" Stock was not restored for: "+miss.join(", ")+".":" The items were put back in stock."));
+}
+var bs={on:false,d:"",t:"12:00"};
+function backForm(){
+ if(role!=="admin")return "";
+ var h='<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto;min-height:0" '+(bs.on?'checked':'')+' onchange="bs.on=this.checked;if(bs.on&&!bs.d)bs.d=ymd(Date.now()-86400000);render()"> Sale from an earlier day</label>';
+ if(bs.on)h+='<div style="display:grid;gap:6px;margin-top:8px"><label class="mute" style="font-size:.78rem">Date of the sale<input type="date" max="'+ymd(Date.now())+'" value="'+esc(bs.d)+'" onchange="bs.d=this.value;render()"></label><label class="mute" style="font-size:.78rem">Time (optional)<input type="time" value="'+esc(bs.t)+'" onchange="bs.t=this.value"></label><p style="margin:0;color:var(--pepper);font-weight:600">This sale will be recorded for '+esc(bs.d?new Date(bs.d+"T12:00:00").toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"(choose a date)")+', not today.</p></div>';
+ return h;
+}
+var WR=["Broke or dropped","Spoiled","Burnt","Not sold, thrown away","Eaten by staff","Other"];
+function cpuOf(it){if(!it)return null;if(it.base){var b=find(it.base);return b&&b.cpu?b.cpu*(it.f||1):null}return it.cpu||null}
+function wasteLine(){
+ var w=S.waste.filter(function(x){return inPer(x.time,0)});
+ if(!w.length)return "";
+ var c=0;w.forEach(function(x){c+=x.cost||0});
+ return "\nWaste: "+w.length+(w.length===1?" entry":" entries")+(c?" ("+N(c)+" at cost)":"");
+}
+function wasteSum(){
+ var w=S.waste.filter(function(x){return inPer(x.time,0)});
+ if(!w.length)return "";
+ var c=0;w.forEach(function(x){c+=x.cost||0});
+ var h='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Waste</h3><div class="row"><span>Entries</span><span>'+w.length+'</span></div><div class="row"><span>Cost of what was lost</span><span>'+N(c)+'</span></div><p class="mute" style="margin-bottom:0">Already included in your spending. Shown here so you can see what loss costs you.</p></div>';
+ return h;
+}
+function wasteHTML(){
+ var io='<option value="">Choose item</option>'+S.items.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("");
+ var h=pendHTML("waste")+'<div class="panel"><h3 style="margin-bottom:4px">Record waste</h3><p class="mute" style="margin-top:0">Eggs that break, food that spoils or burns, and anything thrown away or eaten. The count goes down, and the cost shows in your reports.</p><div style="'+G+'"><label class="mute">Item<select id="wi">'+io+'</select></label><label class="mute">How many<input id="wq" type="number" min="0" step="any" placeholder="e.g. 1"></label><label class="mute">What happened<select id="wr">'+WR.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select></label><label class="mute">Date<input id="wd2" type="date" value="'+ymd(Date.now())+'"></label></div><button class="pri" onclick="stageWaste()">Add to list</button></div>';
+ h+='<div class="panel" style="margin-top:14px"><h3>Recent waste</h3>';
+ if(!S.waste.length)h+='<p class="mute">No waste recorded yet.</p>';
+ S.waste.slice().sort(function(a,b){return b.time-a.time}).slice(0,20).forEach(function(x){h+='<div class="row"><span><b>'+x.qty+' x '+esc(x.item)+'</b><div class="mute">'+esc(x.reason)+' \u00B7 '+new Date(x.time).toLocaleDateString("en-NG")+(x.cost?' \u00B7 cost '+N(x.cost):'')+'</div></span><button class="quiet" onclick="undoWaste('+x.id+')">'+(arm==="w"+x.id?"Tap again to undo":"Undo")+'</button></div>'});
+ return h+'</div>';
+}
+function stageWaste(){
+ var id=$("#wi").value,q=parseFloat($("#wq").value),r=$("#wr").value,d=$("#wd2").value;
+ if(!id||!(q>0)){alert("Choose the item and enter how many were lost.");return}
+ var it=find(id),tm=d?new Date(d+"T12:00:00").getTime():Date.now();if(isNaN(tm))tm=Date.now();
+ S.pend.waste.push({id:id,n:it?it.name:"Item",q:q,r:r,t:tm,d:new Date(tm).toLocaleDateString("en-NG")});
+ save();render();alert("Added to the waiting list. Tap Save all when you are done.");
+}
+function commitWaste(){
+ var n=0;
+ S.pend.waste.forEach(function(e){
+  var it=find(e.id),c=null;
+  if(it){
+   if(it.base){var b=find(it.base);if(b){if(b.stock!==null)b.stock=Math.max(0,b.stock-e.q*(it.f||1))}}
+   else if(it.stock!==null)it.stock=Math.max(0,it.stock-e.q);
+   var u=cpuOf(it);if(u)c=Math.round(u*e.q);
+  }
+  S.waste.push({id:S.bid++,time:e.t,iid:e.id,item:e.n,qty:e.q,reason:e.r,cost:c});n++;
+ });
+ S.pend.waste=[];return n;
+}
+function undoWaste(id){
+ var x=S.waste.filter(function(w){return w.id===id})[0];if(!x)return;
+ if(arm!=="w"+id){arm="w"+id;render();return}
+ arm=null;
+ var it=find(x.iid);
+ if(it){if(it.base){var b=find(it.base);if(b&&b.stock!==null)b.stock+=x.qty*(it.f||1)}else if(it.stock!==null)it.stock+=x.qty}
+ S.waste=S.waste.filter(function(w){return w.id!==id});save();render();alert("Waste entry removed. The count was put back.");
+}
+var clr="";
+function hasSafety(){try{return !!localStorage.getItem("pos_safety")}catch(e){return false}}
+function clearPanel(){
+ if(S.mode==="view")return "";
+ return '<div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Start fresh</h3><p class="mute" style="margin-top:0">Clear your records and start again. A safety copy is kept on this device so you can undo it.'+(DB?' This also clears the online copy.':'')+'</p><div style="display:grid;gap:8px"><button onclick="clearAll(\'keep\')">'+(clr==="keep"?"Tap again to clear sales, purchases and waste":"Clear sales, purchases and waste (keep my menu and prices)")+'</button><button onclick="clearAll(\'all\')" style="border-color:var(--bad);color:var(--bad)">'+(clr==="all"?"Tap again to clear EVERYTHING":"Clear everything and start from scratch")+'</button>'+(hasSafety()?'<button onclick="restoreSafety()">Undo the last clear</button>':'')+'</div><p class="mute" style="margin-bottom:0">Your PINs and settings stay. On the items you keep, the stock counts go back to 0 so you can enter your counts again.</p></div>';
+}
+function wipeRemote(){
+ return Promise.all([DB.collection("sales").get(),DB.collection("buys").get()]).then(function(r){
+  var ps=[];
+  r[0].docs.forEach(function(d){ps.push(DB.doc("sales/"+d.id).set({list:[]}))});
+  r[1].docs.forEach(function(d){ps.push(DB.doc("buys/"+d.id).set({list:[]}))});
+  return Promise.all(ps);
+ });
+}
+function applyClear(mode){
+ var keep=mode==="keep",o=S;
+ var n={shop:keep?o.shop:"OrituFoodSpot",foot:keep?o.foot:"Thank you, come again!",pins:o.pins,n:1,items:[],sales:[],nid:keep?o.nid:1,mode:o.mode,gmail:o.gmail,gcid:o.gcid,low:keep?o.low:5};
+ if(keep){
+  n.items=o.items.map(function(i){var c=cl(i);c.stock=(c.stock===null||c.stock===undefined)?null:0;delete c.cpu;return c});
+  n.ranges=o.ranges;n.recipes=o.recipes;n.ingr=o.ingr;
+ }
+ S=n;fixS();pushed={};save();
+}
+function clearAll(mode){
+ if(clr!==mode){clr=mode;render();return}
+ clr="";
+ try{localStorage.setItem("pos_safety",JSON.stringify(S))}catch(e){}
+ var fin=function(){applyClear(mode);tab="settings";alert("Cleared. You can undo it from Settings, under Start fresh.");render()};
+ if(DB&&S.mode!=="view"){
+  alert("Clearing the online copy too...");
+  wipeRemote().then(fin).catch(function(){alert("Could not clear the online copy. Check your internet and try again.");render()});
+ }else fin();
+}
+function restoreSafety(){
+ var t;try{t=localStorage.getItem("pos_safety")}catch(e){}
+ if(!t){alert("No safety copy found.");return}
+ try{var d=JSON.parse(t),m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("The records from before the clear are back.");render()}catch(e){alert("Could not restore the safety copy.")}
+}
+function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
+function itemsHTML(){
+ var h=pendHTML("items")+'<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="stageItem()">Add to list</button></div><div style="'+G+'"><label class="mute">Takes stock from another item? (optional)<select id="nb"><option value="">No, it counts its own stock</option>'+S.items.filter(function(i){return !i.base&&i.stock!==null}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("")+'</select></label><label class="mute">Uses how many of those<input id="nf" type="number" min="1" placeholder="e.g. 3"></label></div><p class="mute" style="margin-top:-2px">Example: a plate of rice that uses 3 portions. Cooking a batch adds portions, and selling one plate takes 3 off.</p>';
+ h+='<p class="mute" style="margin-top:-6px">Leave the count empty if you do not want the till to count this item yet.</p><h3 style="margin:12px 0 4px">All items</h3>';
+ if(!S.items.length)h+='<p class="mute">No items yet. Add your first one above.</p>';
+ S.items.forEach(function(i){
+  h+='<div class="irow"><div><b>'+esc(i.name)+'</b><div class="mute">'+esc(i.cat)+(i.hid?' \u00B7 count only, not shown on the till':i.cpu?' \u00B7 cost '+N(i.cpu)+' each \u00B7 profit '+N(i.price-i.cpu):'')+'</div></div><label class="mute">Price<input type="number" min="0" value="'+i.price+'" onchange="upd('+i.id+',\'price\',this.value)"></label>'+(i.base?'<label class="mute">Uses (portions)<input type="number" min="1" value="'+i.f+'" onchange="upd('+i.id+',\'f\',this.value)"></label>':'<label class="mute">Count<input type="number" min="0" value="'+(i.stock===null?"":i.stock)+'" placeholder="Not counted" onchange="upd('+i.id+',\'stock\',this.value)"></label>')+'<button class="quiet" onclick="del('+i.id+')">'+(arm==="i"+i.id?"Tap again to delete":"Delete")+'</button></div>'});
+ return h+'</div>';
+}
+function upd(id,f,v){var i=find(id);if(f==="price")i.price=parseFloat(v)||0;else if(f==="f")i.f=Math.max(1,parseInt(v,10)||1);else i.stock=v===""?null:parseInt(v,10);save();render()}
+function del(id){if(arm!=="i"+id){arm="i"+id;render();return}arm=null;S.items=S.items.filter(function(i){return i.id!=id});delete cart[id];save();render()}
+var per="day";
+function setPer(p){per=p;render()}
+function inPer(t,o){var d=new Date(),r=new Date(t);if(per==="day"){return r.toDateString()===new Date(d.getFullYear(),d.getMonth(),d.getDate()+o).toDateString()}var m=new Date(d.getFullYear(),d.getMonth()+o,1);return r.getFullYear()===m.getFullYear()&&r.getMonth()===m.getMonth()}
+function pct(a,b){if(!b)return a?"nothing to compare with":"no activity";var p=Math.round((a-b)/b*100);return (p>=0?"up ":"down ")+Math.abs(p)+"%"}
+function salesHTML(){
+ var rs=S.sales.filter(function(s){return inPer(s.time,0)}),ts=rs.filter(function(s){return !s.void}),tot=0,by={},sp=0,kinds={},pt=0,ps=0;
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;kinds[b.kind]=(kinds[b.kind]||0)+b.cost}if(inPer(b.time,-1))ps+=b.cost});
+ S.sales.forEach(function(s){if(inPer(s.time,-1)&&!s.void)pt+=s.total});
+ var d=per==="day",pl=d?"yesterday":"last month",sh=kinds[KINDS[1]]||0;
+ var h='<div class="tabs" style="margin-bottom:12px"><button class="'+(d?"on":"")+'" onclick="setPer(\'day\')">Today</button><button class="'+(d?"":"on")+'" onclick="setPer(\'month\')">This month</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendReport()">Send report</button><button onclick="waReport()">WhatsApp</button></div>';
+ h+='<div class="stats"><div class="panel stat"><span class="mute">Sales</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent (purchases and expenses)</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders</span><b>'+ts.length+'</b></div></div>';
+ h+=delHTML(ts)+wasteSum()+'<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Compared with '+pl+'</h3><div class="row"><span>Sales</span><span>'+pct(tot,pt)+' ('+pl+': '+N(pt)+')</span></div><div class="row"><span>Spending</span><span>'+pct(sp,ps)+' ('+pl+': '+N(ps)+')</span></div></div>';
+ h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Shared ingredients (oil, pepper, seasoning)</h3><div class="row"><span>Spent</span><span>'+N(sh)+(tot>0?' \u00B7 '+Math.round(sh/tot*100)+'% of sales':'')+'</span></div><div class="row"><span>Sales left after shared spending</span><span>'+N(tot-sh)+'</span></div>'+(d?'<p class="mute" style="margin-bottom:0">A big jerry can bought on one day makes a single day look bad. Check This month for a fairer picture.</p>':'')+'</div>';
+ var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
+ h+='<div class="panel" style="margin-bottom:14px"><h3>Best sellers</h3>';
+ if(!ks.length)h+='<p class="mute">No sales in this period yet.</p>';
+ ks.slice(0,5).forEach(function(n){h+='<div class="row"><span>'+esc(n)+'</span><span>'+by[n].q+' sold \u00B7 '+N(by[n].m)+'</span></div>'});
+ h+='</div><div class="panel" style="margin-bottom:14px"><h3>All items sold</h3>';
+ if(!ks.length)h+='<p class="mute">Nothing sold yet.</p>';
+ ks.forEach(function(n){h+='<div class="row"><span>'+esc(n)+'</span><span>'+by[n].q+' \u00B7 '+N(by[n].m)+'</span></div>'});
+ h+='</div><div class="panel" style="margin-bottom:14px"><h3>Spending by type</h3>';
+ var kk=Object.keys(kinds);if(!kk.length)h+='<p class="mute">No purchases recorded in this period.</p>';
+ kk.forEach(function(k){h+='<div class="row"><span>'+esc(k)+'</span><span>'+N(kinds[k])+'</span></div>'});
+ h+='</div><div class="panel" style="margin-bottom:14px"><h3>Stock left</h3>';
+ var st=S.items.filter(function(i){return i.stock!==null});
+ if(!st.length)h+='<p class="mute">No items are being counted. Add a count on the Items tab.</p>';
+ st.forEach(function(i){h+='<div class="row"><span>'+esc(i.name)+'</span><span>'+(i.stock<=S.low?'<span class="badge">Low</span> ':'')+i.stock+' left</span></div>'});
+ h+='</div><div class="panel"><h3>Receipts</h3>';
+ if(!ts.length)h+='<p class="mute">Receipts appear here after each sale.</p>';
+ rs.slice(-30).reverse().forEach(function(s){h+='<div class="row"><span>'+(s.void?'<span class="badge">Reversed</span> ':'')+'#'+s.no+' \u00B7 '+new Date(s.time).toLocaleString("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</span><span>'+N(s.total)+' <button class="quiet" onclick="openR('+s.time+')">View</button></span></div>'});
+ return h+'</div>';
+}
+function salesOld(){
+ var k=dayKey(Date.now()),ts=S.sales.filter(function(s){return dayKey(s.time)===k&&!s.void}),tot=0,by={};
+ ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
+ var sp=0;S.buys.forEach(function(b){if(dayKey(b.time)===k)sp+=b.cost});
+ var h='<div class="stats"><div class="panel stat"><span class="mute">Sales today</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent on purchases today</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders today</span><b>'+ts.length+'</b></div></div>';
+ h+='<div class="panel"><h3>Sold today, by item</h3>';
+ var ks=Object.keys(by);if(!ks.length)h+='<p class="mute">No sales yet today.</p>';
+ ks.forEach(function(n){h+='<div class="row"><span>'+esc(n)+'</span><span>'+by[n].q+' sold \u00B7 '+N(by[n].m)+'</span></div>'});
+ h+='</div><div class="panel" style="margin-top:14px"><h3>Receipts today</h3>';
+ if(!ts.length)h+='<p class="mute">Receipts appear here after each sale.</p>';
+ ts.slice().reverse().forEach(function(s){h+='<div class="row"><span>#'+s.no+' \u00B7 '+new Date(s.time).toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"})+'</span><span>'+N(s.total)+' <button class="quiet" onclick="openR('+s.time+')">View</button></span></div>'});
+ return h+'</div>';
+}
+function openR(tm){view=S.sales.filter(function(x){return x.time===tm})[0];render()}
+function settingsHTML(){
+ return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. When you tap Save backup, you choose between downloading it to this device or uploading it to your Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="bk=true;render()">Save backup</button><button onclick="copyData()">Copy backup text</button><button onclick="showBackup()">Show backup text</button></div><textarea id="bo" readonly rows="4" style="display:none;width:100%;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea><h3 style="margin:6px 0">Google Drive</h3><label class="mute">Gmail address<input id="gm" type="email" value="'+esc(S.gmail||"")+'" placeholder="yourname@gmail.com"></label><label class="mute">Google Client ID<input id="gc" value="'+esc(S.gcid||"")+'" placeholder="123456-abc.apps.googleusercontent.com"></label><button onclick="saveGoogle()" style="margin:8px 0">Save Google settings</button><p class="mute" style="margin-top:0">'+(S.gcid?'Google Drive is set up. Tap Save backup and choose Upload to Google Drive.':'Not set up yet. Without this, you can still download backups to your device.')+'</p><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><label class="mute">Or paste the backup text here<textarea id="bt" rows="3" style="width:100%;min-height:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><button onclick="restoreText()" style="margin-top:8px">Restore from pasted text</button><p class="mute">Restoring replaces everything saved on this device with the backup.</p><p class="mute" style="margin-bottom:0">App version: '+VER+'</p></div>'+clearPanel();
+}
+function saveSet(){
+ var a=$("#pa").value,s=$("#ps").value;
+ if(!/^\d{4}$/.test(a)||!/^\d{4}$/.test(s)){alert("Each PIN must be exactly 4 digits.");return}
+ if(a===s){alert("Admin and staff PINs must be different.");return}
+ S.shop=$("#sn").value.trim()||"OrituFoodSpot";S.foot=$("#sf").value;S.pins={admin:a,staff:s};S.low=parseInt($("#sl").value,10)||0;var nm=$("#sm").value;if(nm!==S.mode)setMode(nm);save();alert("Saved.");render();
+}
+render();
+initSync();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)alert("The app was updated. Close it and open it again to see the new version.")})}catch(e){}
+</script>
+</body>
+</html>
