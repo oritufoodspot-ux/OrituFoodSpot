@@ -76,7 +76,7 @@ var mem=null;
 var arm=null;
 function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.3)";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
 window.alert=toast;
-var VER="2026.12.10-a";
+var VER="2026.12.27-a";
 var guarded=false,guarding=false;
 var DB=null,syncT=null,st="",pushed={},pushing=false,again=false,unsubs=[];
 function setSt(m){st=m;var e=document.getElementById("sync");if(e)e.textContent=m}
@@ -203,7 +203,7 @@ function tillHTML(){
  if(!ids.length)h+='<p class="mute">Tap an item to add it.</p>';
  ids.forEach(function(id){var i=find(id);if(!i)return;var q=cart[id];tot+=q*i.price;
   h+='<div class="row"><div>'+esc(i.name)+'<div class="mute">'+(i.price>0?N(i.price)+' each':'Free')+'</div></div><div class="qty"><button onclick="chg('+id+',-1)" aria-label="Remove one">\u2212</button><b>'+q+'</b><button onclick="chg('+id+',1)" aria-label="Add one">+</button></div></div>'});
- h+=delForm()+backForm()+'<div class="total"><span>Total</span><span id="gt">'+N(tot+(dv.on?(parseFloat(dv.fee)||0):0))+'</span></div><button class="pri" style="width:100%" '+(tot?"":"disabled")+' onclick="pay()">Complete sale</button>'+(ids.length?'<button class="quiet" style="width:100%;margin-top:6px" onclick="cart={};render()">Clear order</button>':"")+'</div></div>';
+ h+=takeBtn()+delForm()+backForm()+discForm()+'<div class="total"><span>Total</span><span id="gt">'+N(grand(tot))+'</span></div>'+payForm()+'<button class="pri" style="width:100%" '+(tot?"":"disabled")+' onclick="pay()">Complete sale</button>'+(ids.length?'<button class="quiet" style="width:100%;margin-top:6px" onclick="cart={};render()">Clear order</button>':"")+'</div></div>';
  return h;
 }
 function used(bid){var n=cart[bid]||0;S.items.forEach(function(j){if(j.base==bid)n+=(cart[j.id]||0)*(j.f||1)});return n}
@@ -219,18 +219,18 @@ function pay(){if(dv.on&&!dv.addr.trim()){alert("Enter the delivery address.");r
  if(role==="admin"&&bs.on){if(!bs.d){alert("Choose the date of the sale.");return}tm=new Date(bs.d+"T"+(bs.t||"12:00")+":00").getTime();if(isNaN(tm)||tm>Date.now()){alert("The sale date cannot be in the future.");return}while(S.sales.some(function(x){return x.time===tm}))tm+=1000}
  var lines=[],tot=0;
  Object.keys(cart).forEach(function(id){var i=find(id);lines.push({id:i.id,name:i.name,price:i.price,qty:cart[id]});tot+=i.price*cart[id];if(i.base){var bi=find(i.base);if(bi&&bi.stock!==null)bi.stock=Math.max(0,bi.stock-cart[id]*(i.f||1))}else if(i.stock!==null)i.stock-=cart[id]});
- var fee=dv.on?(parseFloat(dv.fee)||0):0;var s={no:S.n++,time:tm,lines:lines,total:tot+fee,by:role};if(dv.on){s.del={name:dv.name.trim(),phone:dv.phone.trim(),addr:dv.addr.trim(),fee:fee};dv={on:false,name:"",phone:"",addr:"",fee:""}}
- S.sales.push(s);S.sales.sort(function(a,b){return a.time-b.time});save();cart={};view=s;render();
+ var fee=dv.on?(parseFloat(dv.fee)||0):0;var da=discAmt(tot);var s={no:S.n++,time:tm,lines:lines,total:tot-da+fee,by:role,pay:pm};if(da>0){s.disc={t:dc.t,v:parseFloat(dc.v),amt:da};dc={t:dc.t,v:""}}if(dv.on){s.del={name:dv.name.trim(),phone:dv.phone.trim(),addr:dv.addr.trim(),fee:fee};dv={on:false,name:"",phone:"",addr:"",fee:""}}
+ S.sales.push(s);S.sales.sort(function(a,b){return a.time-b.time});pm="Cash";save();cart={};view=s;render();
 }
 function receiptText(s){
  var t=S.shop+"\nReceipt #"+s.no+"\n"+new Date(s.time).toLocaleString("en-NG")+"\n\n";
  s.lines.forEach(function(l){t+=l.qty+" x "+l.name+"  "+N(l.price*l.qty)+"\n"});
- return t+(s.del?"\nDelivery fee: "+(s.del.fee>0?N(s.del.fee):"Free"):"")+"\nTotal: "+N(s.total)+(s.del?"\n\nDeliver to: "+s.del.name+" "+s.del.phone+"\n"+s.del.addr:"")+"\n"+S.foot;
+ return t+(s.disc?"\nDiscount: -"+N(s.disc.amt):"")+(s.del?"\nDelivery fee: "+(s.del.fee>0?N(s.del.fee):"Free"):"")+"\nTotal: "+N(s.total)+(s.pay?"\nPaid by: "+s.pay:"")+(s.del?"\n\nDeliver to: "+s.del.name+" "+s.del.phone+"\n"+s.del.addr:"")+"\n"+S.foot;
 }
 function receiptHTML(s){
  var h='<div class="overlay" onclick="if(event.target===this){view=null;render()}"><div class="rcpt"><h3>'+esc(S.shop)+'</h3><p class="c">Receipt #'+s.no+'<br>'+esc(new Date(s.time).toLocaleString("en-NG"))+'</p><hr>';
  s.lines.forEach(function(l){h+='<div class="l"><span>'+l.qty+' x '+esc(l.name)+'</span><span>'+(l.price>0?N(l.price*l.qty):"Free")+'</span></div>'});
- h+=(s.del?'<div class="l"><span>Delivery fee</span><span>'+(s.del.fee>0?N(s.del.fee):"Free")+'</span></div>':'')+'<hr><div class="l"><b>Total</b><b>'+N(s.total)+'</b></div>'+(s.del?'<hr><p style="margin:4px 0">Deliver to:<br>'+esc(s.del.name||"")+' '+esc(s.del.phone||"")+'<br>'+esc(s.del.addr||"")+'</p>':'')+'<hr><p class="c">'+esc(S.foot)+'</p>'+(s.void?'<p class="c" style="color:#c62828"><b>REVERSED</b>'+(s.void.reason?': '+esc(s.void.reason):'')+'</p>':'')+(role==="admin"&&!s.void?revBox(s):'')+'<div class="acts"><button onclick="window.print()">Print</button><button onclick="shareR('+s.time+')">Share</button><button class="pri" onclick="view=null;render()">Done</button></div></div></div>';
+ h+=(s.disc?'<div class="l"><span>Discount'+(s.disc.t==="%"?' ('+s.disc.v+'%)':'')+'</span><span>-'+N(s.disc.amt)+'</span></div>':'')+(s.del?'<div class="l"><span>Delivery fee</span><span>'+(s.del.fee>0?N(s.del.fee):"Free")+'</span></div>':'')+'<hr><div class="l"><b>Total</b><b>'+N(s.total)+'</b></div>'+(s.pay?'<div class="l"><span>Paid by</span><span>'+esc(s.pay)+'</span></div>':'')+(s.del?'<hr><p style="margin:4px 0">Deliver to:<br>'+esc(s.del.name||"")+' '+esc(s.del.phone||"")+'<br>'+esc(s.del.addr||"")+'</p>':'')+'<hr><p class="c">'+esc(S.foot)+'</p>'+(s.void?'<p class="c" style="color:#c62828"><b>REVERSED</b>'+(s.void.reason?': '+esc(s.void.reason):'')+'</p>':'')+(role==="admin"&&!s.void?revBox(s):'')+'<div class="acts"><button onclick="window.print()">Print</button><button onclick="shareR('+s.time+')">Share</button><button class="pri" onclick="view=null;render()">Done</button></div></div></div>';
  return h;
 }
 function shareR(tm){
@@ -386,7 +386,7 @@ function reportText(){
  ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
  S.buys.forEach(function(b){if(inPer(b.time,0)){sp+=b.cost;if(b.kind===KINDS[1])sh+=b.cost}});
  var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m}).slice(0,5);
- var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent (purchases and expenses): "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh)+wasteLine();
+ var t=S.shop+" report: "+(d?new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"}):new Date().toLocaleDateString("en-NG",{month:"long",year:"numeric"}))+"\n\nSales: "+N(tot)+"\nSpent (purchases and expenses): "+N(sp)+"\nDifference: "+N(tot-sp)+"\nOrders: "+ts.length+"\nShared ingredients spent: "+N(sh)+wasteLine()+payLines(ts);
  if(ks.length){t+="\n\nBest sellers:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
  var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
  if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
@@ -403,7 +403,7 @@ function staffReportText(){
  var k=dayKey(Date.now()),ts=S.sales.filter(function(s){return dayKey(s.time)===k&&!s.void}),tot=0,by={};
  ts.forEach(function(s){tot+=s.total;s.lines.forEach(function(l){by[l.name]=by[l.name]||{q:0,m:0};by[l.name].q+=l.qty;by[l.name].m+=l.qty*l.price})});
  var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
- var t=S.shop+" sales report: "+new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"})+"\n\nSales: "+N(tot)+"\nOrders: "+ts.length;
+ var t=S.shop+" sales report: "+new Date().toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short"})+"\n\nSales: "+N(tot)+"\nOrders: "+ts.length+payLines(ts);
  if(ks.length){t+="\n\nItems sold:";ks.forEach(function(n){t+="\n- "+n+": "+by[n].q+" sold, "+N(by[n].m)})}
  var lo=S.items.filter(function(i){return i.stock!==null&&i.stock<=S.low});
  if(lo.length){t+="\n\nRunning low:";lo.forEach(function(i){t+="\n- "+i.name+" ("+(i.stock<=0?"sold out":i.stock+" left")+")"})}
@@ -753,7 +753,7 @@ function stageEggType(){
 }
 var dv={on:false,name:"",phone:"",addr:"",fee:""};
 function cartTotal(){var t=0;Object.keys(cart).forEach(function(id){var i=find(id);if(i)t+=cart[id]*i.price});return t}
-function dvUp(){var e=document.getElementById("gt");if(e)e.textContent=N(cartTotal()+(dv.on?(parseFloat(dv.fee)||0):0))}
+function dvUp(){var e=document.getElementById("gt");if(e)e.textContent=N(grand(cartTotal()))}
 function delForm(){
  var h='<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto;min-height:0" '+(dv.on?'checked':'')+' onchange="dv.on=this.checked;render()"> Delivery order</label>';
  if(dv.on)h+='<div style="display:grid;gap:6px;margin-top:8px"><input placeholder="Customer name" value="'+esc(dv.name)+'" oninput="dv.name=this.value"><input inputmode="tel" placeholder="Phone number" value="'+esc(dv.phone)+'" oninput="dv.phone=this.value"><input placeholder="Delivery address" value="'+esc(dv.addr)+'" oninput="dv.addr=this.value"><input type="number" min="0" placeholder="Delivery fee (\u20A6)" value="'+esc(dv.fee)+'" oninput="dv.fee=this.value;dvUp()"></div>';
@@ -880,6 +880,65 @@ function restoreSafety(){
  if(!t){alert("No safety copy found.");return}
  try{var d=JSON.parse(t),m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("The records from before the clear are back.");render()}catch(e){alert("Could not restore the safety copy.")}
 }
+var PAY=["Cash","Transfer","POS"];
+var pm="Cash";
+var dc={t:"\u20A6",v:""};
+function discOK(){return role==="admin"||!!S.staffDisc}
+function discAmt(tot){var v=parseFloat(dc.v);if(!(v>0)||!discOK())return 0;var a=dc.t==="%"?tot*Math.min(v,100)/100:v;return Math.round(Math.min(a,tot))}
+function grand(tot){return tot-discAmt(tot)+(dv.on?(parseFloat(dv.fee)||0):0)}
+function discForm(){
+ if(!discOK())return "";
+ return '<div style="display:flex;gap:6px;margin-top:10px;align-items:end"><label class="mute" style="font-size:.78rem;flex:1">Discount (optional)<input type="number" min="0" placeholder="0" value="'+esc(dc.v)+'" oninput="dc.v=this.value;dvUp()"></label><label class="mute" style="font-size:.78rem;width:84px">Type<select onchange="dc.t=this.value;dvUp()"><option value="\u20A6"'+(dc.t==="%"?"":" selected")+'>\u20A6</option><option value="%"'+(dc.t==="%"?" selected":"")+'>%</option></select></label></div>';
+}
+function payForm(){
+ return '<div class="chips" style="margin:10px 0 0">'+PAY.map(function(x){return '<button class="'+(pm===x?"on":"")+'" onclick="pm=\''+x+'\';render()">'+x+'</button>'}).join("")+'</div>';
+}
+function takeBtn(){
+ var ts=S.tset||[];
+ if(!ts.length)return "";
+ var names=ts.map(function(x){var i=find(x.id);return i?(x.q>1?x.q+" ":"")+i.name:null}).filter(Boolean).join(", ");
+ if(!names)return "";
+ return '<button style="width:100%;margin-top:10px" onclick="addTake()">+ Takeaway set <span class="mute">('+esc(names)+')</span></button>';
+}
+function addTake(){
+ var miss=[];
+ (S.tset||[]).forEach(function(x){var i=find(x.id);if(!i)return;for(var k=0;k<x.q;k++){if(room(i)<1){miss.push(i.name);break}cart[i.id]=(cart[i.id]||0)+1}});
+ render();if(miss.length)alert("Not enough stock for: "+miss.join(", "));
+}
+function tillOptPanel(){
+ S.tset=S.tset||[];
+ var io='<option value="">Choose item</option>'+S.items.filter(function(i){return !i.hid}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("");
+ var h='<div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Till options</h3><p class="mute" style="margin-top:0">The takeaway set is a button on the till that adds these items in one tap, like a plastic, a nylon and a spoon.</p>';
+ if(!S.tset.length)h+='<p class="mute">No takeaway set yet.</p>';
+ S.tset.forEach(function(x,i){var it=find(x.id);h+='<div class="row"><span>'+x.q+' x '+esc(it?it.name:"(item removed)")+'</span><button class="quiet" onclick="rmTset('+i+')">Remove</button></div>'});
+ h+='<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:10px 0"><label class="mute">Item<select id="tsi">'+io+'</select></label><label class="mute">How many<input id="tsq" type="number" min="1" value="1"></label></div><button class="pri" onclick="addTset()">Add to the takeaway set</button>';
+ h+='<label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" style="width:auto;min-height:0" '+(S.staffDisc?'checked':'')+' onchange="S.staffDisc=this.checked;save();render()"> Let staff give discounts</label><p class="mute" style="margin-bottom:0">If this is off, only you can give a discount. Every discount is shown on the receipt and in your reports.</p></div>';
+ return h;
+}
+function addTset(){
+ var id=$("#tsi").value,q=parseInt($("#tsq").value,10)||1;
+ if(!id){alert("Choose an item first.");return}
+ S.tset=S.tset||[];
+ var e=S.tset.filter(function(x){return String(x.id)===String(id)})[0];
+ if(e)e.q=q;else S.tset.push({id:parseInt(id,10),q:q});
+ save();render();alert("Added to the takeaway set.");
+}
+function rmTset(i){S.tset.splice(i,1);save();render()}
+function payTotals(ts){var m={},da=0,any=false;ts.forEach(function(s){var k=s.pay||"Not recorded";if(s.pay)any=true;m[k]=(m[k]||0)+s.total;if(s.disc)da+=s.disc.amt});return {m:m,da:da,any:any}}
+function payLines(ts){
+ var r=payTotals(ts);if(!r.any&&!r.da)return "";
+ var t="\n\nMoney received:";
+ Object.keys(r.m).forEach(function(k){t+="\n"+k+": "+N(r.m[k])});
+ if(r.da>0)t+="\nDiscounts given: "+N(r.da);
+ return t;
+}
+function payRep(ts){
+ var r=payTotals(ts);if(!r.any&&!r.da)return "";
+ var h='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Money received</h3>';
+ Object.keys(r.m).forEach(function(k){h+='<div class="row"><span>'+esc(k)+'</span><span>'+N(r.m[k])+'</span></div>'});
+ if(r.da>0)h+='<div class="row"><span>Discounts given</span><span>'+N(r.da)+'</span></div>';
+ return h+'</div>';
+}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h=pendHTML("items")+'<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="stageItem()">Add to list</button></div><div style="'+G+'"><label class="mute">Takes stock from another item? (optional)<select id="nb"><option value="">No, it counts its own stock</option>'+S.items.filter(function(i){return !i.base&&i.stock!==null}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("")+'</select></label><label class="mute">Uses how many of those<input id="nf" type="number" min="1" placeholder="e.g. 3"></label></div><p class="mute" style="margin-top:-2px">Example: a plate of rice that uses 3 portions. Cooking a batch adds portions, and selling one plate takes 3 off.</p>';
@@ -903,7 +962,7 @@ function salesHTML(){
  var d=per==="day",pl=d?"yesterday":"last month",sh=kinds[KINDS[1]]||0;
  var h='<div class="tabs" style="margin-bottom:12px"><button class="'+(d?"on":"")+'" onclick="setPer(\'day\')">Today</button><button class="'+(d?"":"on")+'" onclick="setPer(\'month\')">This month</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="sendReport()">Send report</button><button onclick="waReport()">WhatsApp</button></div>';
  h+='<div class="stats"><div class="panel stat"><span class="mute">Sales</span><b>'+N(tot)+'</b></div><div class="panel stat"><span class="mute">Spent (purchases and expenses)</span><b>'+N(sp)+'</b></div><div class="panel stat"><span class="mute">Difference</span><b style="color:'+(tot-sp<0?'var(--pepper)':'var(--ok)')+'">'+N(tot-sp)+'</b></div><div class="panel stat"><span class="mute">Orders</span><b>'+ts.length+'</b></div></div>';
- h+=delHTML(ts)+wasteSum()+'<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Compared with '+pl+'</h3><div class="row"><span>Sales</span><span>'+pct(tot,pt)+' ('+pl+': '+N(pt)+')</span></div><div class="row"><span>Spending</span><span>'+pct(sp,ps)+' ('+pl+': '+N(ps)+')</span></div></div>';
+ h+=delHTML(ts)+payRep(ts)+wasteSum()+'<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Compared with '+pl+'</h3><div class="row"><span>Sales</span><span>'+pct(tot,pt)+' ('+pl+': '+N(pt)+')</span></div><div class="row"><span>Spending</span><span>'+pct(sp,ps)+' ('+pl+': '+N(ps)+')</span></div></div>';
  h+='<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:6px">Shared ingredients (oil, pepper, seasoning)</h3><div class="row"><span>Spent</span><span>'+N(sh)+(tot>0?' \u00B7 '+Math.round(sh/tot*100)+'% of sales':'')+'</span></div><div class="row"><span>Sales left after shared spending</span><span>'+N(tot-sh)+'</span></div>'+(d?'<p class="mute" style="margin-bottom:0">A big jerry can bought on one day makes a single day look bad. Check This month for a fairer picture.</p>':'')+'</div>';
  var ks=Object.keys(by).sort(function(a,b){return by[b].m-by[a].m});
  h+='<div class="panel" style="margin-bottom:14px"><h3>Best sellers</h3>';
@@ -939,7 +998,7 @@ function salesOld(){
 }
 function openR(tm){view=S.sales.filter(function(x){return x.time===tm})[0];render()}
 function settingsHTML(){
- return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. When you tap Save backup, you choose between downloading it to this device or uploading it to your Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="bk=true;render()">Save backup</button><button onclick="copyData()">Copy backup text</button><button onclick="showBackup()">Show backup text</button></div><textarea id="bo" readonly rows="4" style="display:none;width:100%;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea><h3 style="margin:6px 0">Google Drive</h3><label class="mute">Gmail address<input id="gm" type="email" value="'+esc(S.gmail||"")+'" placeholder="yourname@gmail.com"></label><label class="mute">Google Client ID<input id="gc" value="'+esc(S.gcid||"")+'" placeholder="123456-abc.apps.googleusercontent.com"></label><button onclick="saveGoogle()" style="margin:8px 0">Save Google settings</button><p class="mute" style="margin-top:0">'+(S.gcid?'Google Drive is set up. Tap Save backup and choose Upload to Google Drive.':'Not set up yet. Without this, you can still download backups to your device.')+'</p><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><label class="mute">Or paste the backup text here<textarea id="bt" rows="3" style="width:100%;min-height:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><button onclick="restoreText()" style="margin-top:8px">Restore from pasted text</button><p class="mute">Restoring replaces everything saved on this device with the backup.</p><p class="mute" style="margin-bottom:0">App version: '+VER+'</p></div>'+clearPanel();
+ return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. When you tap Save backup, you choose between downloading it to this device or uploading it to your Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="bk=true;render()">Save backup</button><button onclick="copyData()">Copy backup text</button><button onclick="showBackup()">Show backup text</button></div><textarea id="bo" readonly rows="4" style="display:none;width:100%;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea><h3 style="margin:6px 0">Google Drive</h3><label class="mute">Gmail address<input id="gm" type="email" value="'+esc(S.gmail||"")+'" placeholder="yourname@gmail.com"></label><label class="mute">Google Client ID<input id="gc" value="'+esc(S.gcid||"")+'" placeholder="123456-abc.apps.googleusercontent.com"></label><button onclick="saveGoogle()" style="margin:8px 0">Save Google settings</button><p class="mute" style="margin-top:0">'+(S.gcid?'Google Drive is set up. Tap Save backup and choose Upload to Google Drive.':'Not set up yet. Without this, you can still download backups to your device.')+'</p><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><label class="mute">Or paste the backup text here<textarea id="bt" rows="3" style="width:100%;min-height:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><button onclick="restoreText()" style="margin-top:8px">Restore from pasted text</button><p class="mute">Restoring replaces everything saved on this device with the backup.</p><p class="mute" style="margin-bottom:0">App version: '+VER+'</p></div>'+tillOptPanel()+clearPanel();
 }
 function saveSet(){
  var a=$("#pa").value,s=$("#ps").value;
