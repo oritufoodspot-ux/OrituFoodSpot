@@ -76,7 +76,7 @@ var mem=null;
 var arm=null;
 function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.3)";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
 window.alert=toast;
-var VER="2026.12.27-a";
+var VER="2026.12.28-a";
 var guarded=false,guarding=false;
 var DB=null,syncT=null,st="",pushed={},pushing=false,again=false,unsubs=[];
 function setSt(m){st=m;var e=document.getElementById("sync");if(e)e.textContent=m}
@@ -131,7 +131,7 @@ function pushAll(){
  });
  p.then(function(){setSt("Synced at "+new Date().toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"}))}).catch(function(){setSt("Not synced yet. Sales are safe on this device and will sync when the internet is back.");setTimeout(sched,30000)}).then(function(){pushing=false;if(again){again=false;sched()}});
 }
-window.addEventListener("online",sched);
+window.addEventListener("online",sched);window.addEventListener("online",function(){if(S.fb&&S.fb.cfg&&!DB)startFb(false)});
 function stopView(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
 function startView(){
  if(!DB||unsubs.length)return;
@@ -142,7 +142,7 @@ function startView(){
  unsubs.push(DB.collection("buys").onSnapshot(function(q){var a=[];q.docs.forEach(function(d){((d.data()||{}).list||[]).forEach(function(x){a.push(cl(x))})});a.sort(function(x,y){return x.time-y.time});S.buys=a;save();render()},er));
 }
 function setMode(m){S.mode=m;stopView();if(m==="view"){tab="sales";startView()}else{pushed={};sched()}}
-function initSync(n){
+function initSync(n){if(S.fb&&S.fb.cfg){startFb(false);return}
  n=n||0;
  if(!window.claude||!window.claude.use){if(n<6)setTimeout(function(){initSync(n+1)},1000);else setSt("Saved on this device");return}
  window.claude.use("db").then(function(d){
@@ -329,7 +329,7 @@ function addRow(){sd.rows.push({n:"",q:"",u:"",c:""});render()}
 function rmRow(i){sd.rows.splice(i,1);if(!sd.rows.length)sd.rows.push({n:"",q:"",u:"",c:""});render()}
 function fixS(){pendInit();S.items=S.items||[];S.sales=S.sales||[];S.buys=S.buys||[];S.batches=S.batches||[];S.snacks=S.snacks||[];S.recipes=S.recipes||{};S.ingr=S.ingr||{};S.drafts=S.drafts||[];S.ranges=S.ranges||{};S.pieces=S.pieces||[];S.cut=S.cut||null;S.low=S.low==null?5:S.low;S.bid=S.bid||1;S.nid=S.nid||1;S.n=S.n||1;S.pins=S.pins||{admin:"1234",staff:"0000"};S.shop=S.shop||"OrituFoodSpot";S.foot=S.foot||""}
 function exportData(){
- var name="restaurant-pos-backup-"+ymd(Date.now())+".json",b=new Blob([JSON.stringify(S)],{type:"application/json"});
+ var name="restaurant-pos-backup-"+ymd(Date.now())+".json",b=new Blob([bkJSON()],{type:"application/json"});
  function plain(){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);alert("Backup saved. Look in your Downloads folder.")}
  if(window.showSaveFilePicker){
   window.showSaveFilePicker({suggestedName:name,types:[{description:"Backup file",accept:{"application/json":[".json"]}}]}).then(function(h){return h.createWritable().then(function(w){return w.write(b).then(function(){return w.close()})})}).then(function(){alert("Backup saved.")}).catch(function(e){if(e&&e.name==="AbortError")return;plain()});
@@ -341,16 +341,16 @@ function exportData(){
  }catch(e){}
  plain();
 }
-function copyData(){try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){alert("Backup copied. Paste it into a note or email to keep it safe.")},function(){alert("Could not copy. Use Download backup instead.")})}catch(e){alert("Could not copy. Use Download backup instead.")}}
-function showBackup(){var e=$("#bo");if(!e)return;e.style.display="block";e.value=JSON.stringify(S);e.focus();e.select();try{e.setSelectionRange(0,e.value.length)}catch(x){}alert("Backup text is selected. Press and hold, then tap Copy.")}
+function copyData(){try{navigator.clipboard.writeText(bkJSON()).then(function(){alert("Backup copied. Paste it into a note or email to keep it safe.")},function(){alert("Could not copy. Use Download backup instead.")})}catch(e){alert("Could not copy. Use Download backup instead.")}}
+function showBackup(){var e=$("#bo");if(!e)return;e.style.display="block";e.value=bkJSON();e.focus();e.select();try{e.setSelectionRange(0,e.value.length)}catch(x){}alert("Backup text is selected. Press and hold, then tap Copy.")}
 function restoreText(){
  var t=($("#bt").value||"").trim();if(!t){alert("Paste the backup text first.");return}
- try{var d=JSON.parse(t);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That text is not a valid backup.")}
+ try{var d=JSON.parse(t);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode,fk=S.fb;S=d;S.mode=m;S.fb=fk;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That text is not a valid backup.")}
 }
 function importData(inp){
  var f=inp.files&&inp.files[0];if(!f)return;
  var r=new FileReader();
- r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That file is not a valid backup.")}};
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items)||!Array.isArray(d.sales))throw 0;var m=S.mode,fk=S.fb;S=d;S.mode=m;S.fb=fk;fixS();pushed={};save();alert("Backup restored.");render()}catch(e){alert("That file is not a valid backup.")}};
  r.onerror=function(){alert("Could not read that file.")};
  r.readAsText(f);
 }
@@ -377,7 +377,7 @@ function uploadDrive(tok){
  var name="restaurant-pos-backup-"+ymd(Date.now())+".json";
  alert("Uploading to Google Drive...");
  findFolder(tok).then(function(fid){
-  var bd="pos"+Date.now(),body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:name,parents:[fid]})+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+JSON.stringify(S)+"\r\n--"+bd+"--";
+  var bd="pos"+Date.now(),body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:name,parents:[fid]})+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+bkJSON()+"\r\n--"+bd+"--";
   return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"multipart/related; boundary="+bd},body:body});
  }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(){alert("Backed up to Google Drive, in the folder Restaurant POS Backups.")}).catch(function(){alert("Drive backup failed. Check the Client ID and that the Drive API is turned on, or download to your device instead.")});
 }
@@ -858,7 +858,7 @@ function wipeRemote(){
 }
 function applyClear(mode){
  var keep=mode==="keep",o=S;
- var n={shop:keep?o.shop:"OrituFoodSpot",foot:keep?o.foot:"Thank you, come again!",pins:o.pins,n:1,items:[],sales:[],nid:keep?o.nid:1,mode:o.mode,gmail:o.gmail,gcid:o.gcid,low:keep?o.low:5};
+ var n={shop:keep?o.shop:"OrituFoodSpot",foot:keep?o.foot:"Thank you, come again!",pins:o.pins,n:1,items:[],sales:[],nid:keep?o.nid:1,mode:o.mode,gmail:o.gmail,gcid:o.gcid,fb:o.fb,low:keep?o.low:5};
  if(keep){
   n.items=o.items.map(function(i){var c=cl(i);c.stock=(c.stock===null||c.stock===undefined)?null:0;delete c.cpu;return c});
   n.ranges=o.ranges;n.recipes=o.recipes;n.ingr=o.ingr;
@@ -878,7 +878,7 @@ function clearAll(mode){
 function restoreSafety(){
  var t;try{t=localStorage.getItem("pos_safety")}catch(e){}
  if(!t){alert("No safety copy found.");return}
- try{var d=JSON.parse(t),m=S.mode;S=d;S.mode=m;fixS();pushed={};save();alert("The records from before the clear are back.");render()}catch(e){alert("Could not restore the safety copy.")}
+ try{var d=JSON.parse(t),m=S.mode,fk=S.fb;S=d;S.mode=m;S.fb=fk;fixS();pushed={};save();alert("The records from before the clear are back.");render()}catch(e){alert("Could not restore the safety copy.")}
 }
 var PAY=["Cash","Transfer","POS"];
 var pm="Cash";
@@ -939,6 +939,63 @@ function payRep(ts){
  if(r.da>0)h+='<div class="row"><span>Discounts given</span><span>'+N(r.da)+'</span></div>';
  return h+'</div>';
 }
+var fbBusy=false;
+function bkJSON(){var c=cl(S);delete c.fb;return JSON.stringify(c)}
+function fbParse(t){var o={};["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"].forEach(function(k){var m=new RegExp(k+"\\s*[:=]\\s*[\"']([^\"']+)[\"']").exec(t||"");if(m)o[k]=m[1]});if(o.projectId&&!o.authDomain)o.authDomain=o.projectId+".firebaseapp.com";return o}
+function loadScripts(urls,ok,bad){var i=0;(function next(){if(i>=urls.length){ok();return}var s=document.createElement("script");s.src=urls[i++];s.onload=next;s.onerror=bad;document.head.appendChild(s)})()}
+function fbErr(e){
+ var c=(e&&e.code)||"";
+ if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return "The sync email or password is wrong.";
+ if(/network/.test(c))return "No internet connection.";
+ if(/operation-not-allowed/.test(c))return "Email and password sign-in is not turned on in Firebase.";
+ if(/api-key/.test(c))return "The Firebase config looks wrong. Paste it again.";
+ return "Sync could not connect"+(c?" ("+c+")":"")+".";
+}
+function startFb(manual){
+ if(!S.fb||!S.fb.cfg||fbBusy)return;
+ fbBusy=true;
+ var base="https://www.gstatic.com/firebasejs/10.12.2/";
+ var fail=function(m){fbBusy=false;setSt(m);if(manual)alert(m);render()};
+ var go=function(){
+  try{
+   if(!firebase.apps.length)firebase.initializeApp(S.fb.cfg);
+   firebase.auth().signInWithEmailAndPassword(S.fb.email,S.fb.pw).then(function(){
+    fbBusy=false;DB=firebase.firestore();
+    setSt(S.mode==="view"?"Connecting...":"Sync is on");
+    if(manual)alert("Connected. Sync is on.");
+    if(S.mode==="view")startView();else{pushed={};sched()}
+    render();
+   }).catch(function(e){fail(fbErr(e))});
+  }catch(e){fail("Sync could not start. Check the Firebase config.")}
+ };
+ if(window.firebase&&firebase.firestore&&firebase.auth){go();return}
+ loadScripts([base+"firebase-app-compat.js",base+"firebase-auth-compat.js",base+"firebase-firestore-compat.js"],go,function(){fail("Sync is waiting for the internet.")});
+}
+function saveFb(){
+ var cfg=fbParse($("#fbc").value),em=$("#fbe").value.trim(),pw=$("#fbp").value,old=S.fb||{};
+ var okc=cfg.apiKey&&cfg.projectId;
+ if(!okc&&!old.cfg){alert("Paste the whole Firebase config. It must include apiKey and projectId.");return}
+ if(!pw&&old.pw)pw=old.pw;
+ if(!em||!pw){alert("Enter the sync email and password.");return}
+ S.fb={cfg:okc?cfg:old.cfg,email:em,pw:pw};
+ DB=null;stopView();guarded=false;fbBusy=false;save();
+ var run=function(){startFb(true)};
+ if(window.firebase&&firebase.apps&&firebase.apps.length)Promise.all(firebase.apps.map(function(a){return a.delete()})).then(run,run);else run();
+ render();
+}
+function dropFb(){
+ S.fb=null;DB=null;stopView();guarded=false;fbBusy=false;save();
+ try{if(window.firebase&&firebase.apps&&firebase.apps.length)firebase.apps.forEach(function(a){a.delete()})}catch(e){}
+ setSt("Saved on this device");render();
+}
+function fbPanel(){
+ if(window.claude&&window.claude.use)return "";
+ var c=S.fb&&S.fb.cfg;
+ var h='<div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Online sync</h3><p class="mute" style="margin-top:0">Keeps your records online so another phone can see them. Set the device role above first: Main for the phone that makes the sales, Report viewer for your own phone.</p>';
+ if(c)h+='<p class="mute">Set up for project '+esc(c.projectId)+' as '+esc(S.fb.email||"")+'. Status: '+esc(st||"not connected")+'</p>';
+ h+='<label class="mute">Firebase config<textarea id="fbc" rows="4" placeholder="Paste the whole firebaseConfig block here" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><label class="mute">Sync email<input id="fbe" type="email" value="'+esc(S.fb?S.fb.email:"")+'"></label><label class="mute">Sync password<input id="fbp" type="password" placeholder="'+(c?"leave empty to keep the saved one":"")+'"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" onclick="saveFb()">Save and connect</button>'+(c?'<button onclick="dropFb()">Disconnect</button>':'')+'</div></div>';
+ return h;
+}
 function delBuy(id){if(arm!=="b"+id){arm="b"+id;render();return}arm=null;S.buys=S.buys.filter(function(b){return b.id!==id});save();render()}
 function itemsHTML(){
  var h=pendHTML("items")+'<div class="panel"><h3 style="margin-bottom:10px">Add an item</h3><div class="form"><input id="nn" placeholder="Item name"><input id="np" type="number" min="0" placeholder="Price (\u20A6)"><select id="nc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select><input id="ns" type="number" min="0" placeholder="Count (optional)"><button class="pri" onclick="stageItem()">Add to list</button></div><div style="'+G+'"><label class="mute">Takes stock from another item? (optional)<select id="nb"><option value="">No, it counts its own stock</option>'+S.items.filter(function(i){return !i.base&&i.stock!==null}).map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>'}).join("")+'</select></label><label class="mute">Uses how many of those<input id="nf" type="number" min="1" placeholder="e.g. 3"></label></div><p class="mute" style="margin-top:-2px">Example: a plate of rice that uses 3 portions. Cooking a batch adds portions, and selling one plate takes 3 off.</p>';
@@ -998,7 +1055,7 @@ function salesOld(){
 }
 function openR(tm){view=S.sales.filter(function(x){return x.time===tm})[0];render()}
 function settingsHTML(){
- return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. When you tap Save backup, you choose between downloading it to this device or uploading it to your Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="bk=true;render()">Save backup</button><button onclick="copyData()">Copy backup text</button><button onclick="showBackup()">Show backup text</button></div><textarea id="bo" readonly rows="4" style="display:none;width:100%;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea><h3 style="margin:6px 0">Google Drive</h3><label class="mute">Gmail address<input id="gm" type="email" value="'+esc(S.gmail||"")+'" placeholder="yourname@gmail.com"></label><label class="mute">Google Client ID<input id="gc" value="'+esc(S.gcid||"")+'" placeholder="123456-abc.apps.googleusercontent.com"></label><button onclick="saveGoogle()" style="margin:8px 0">Save Google settings</button><p class="mute" style="margin-top:0">'+(S.gcid?'Google Drive is set up. Tap Save backup and choose Upload to Google Drive.':'Not set up yet. Without this, you can still download backups to your device.')+'</p><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><label class="mute">Or paste the backup text here<textarea id="bt" rows="3" style="width:100%;min-height:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><button onclick="restoreText()" style="margin-top:8px">Restore from pasted text</button><p class="mute">Restoring replaces everything saved on this device with the backup.</p><p class="mute" style="margin-bottom:0">App version: '+VER+'</p></div>'+tillOptPanel()+clearPanel();
+ return '<div class="panel" style="max-width:460px"><h3 style="margin-bottom:10px">Settings</h3><label class="mute">Restaurant name<input id="sn" value="'+esc(S.shop)+'"></label><label class="mute">Receipt message<input id="sf" value="'+esc(S.foot)+'"></label><label class="mute">Admin PIN (4 digits)<input id="pa" inputmode="numeric" maxlength="4" value="'+esc(S.pins.admin)+'"></label><label class="mute">Staff PIN (4 digits)<input id="ps" inputmode="numeric" maxlength="4" value="'+esc(S.pins.staff)+'"></label><label class="mute">This device is the<select id="sm"><option value="main"'+(S.mode==="view"?"":" selected")+'>Main device (tablet at the counter)</option><option value="view"'+(S.mode==="view"?" selected":"")+'>Report viewer (your phone)</option></select></label><p class="mute">Only one device should be the main device. A report viewer shows the main device data and replaces what is saved on it. '+esc(st)+'</p><label class="mute">Low-stock alert at (items left)<input id="sl" type="number" min="0" value="'+S.low+'"></label><p class="mute">Change the starting PINs (1234 for admin, 0000 for staff) before you use the app.</p><button class="pri" onclick="saveSet()">Save settings</button></div><div class="panel" style="max-width:460px;margin-top:14px"><h3 style="margin-bottom:6px">Backup</h3><p class="mute" style="margin-top:0">Save a copy of all your items, sales, purchases and batches. When you tap Save backup, you choose between downloading it to this device or uploading it to your Google Drive.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" onclick="bk=true;render()">Save backup</button><button onclick="copyData()">Copy backup text</button><button onclick="showBackup()">Show backup text</button></div><textarea id="bo" readonly rows="4" style="display:none;width:100%;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea><h3 style="margin:6px 0">Google Drive</h3><label class="mute">Gmail address<input id="gm" type="email" value="'+esc(S.gmail||"")+'" placeholder="yourname@gmail.com"></label><label class="mute">Google Client ID<input id="gc" value="'+esc(S.gcid||"")+'" placeholder="123456-abc.apps.googleusercontent.com"></label><button onclick="saveGoogle()" style="margin:8px 0">Save Google settings</button><p class="mute" style="margin-top:0">'+(S.gcid?'Google Drive is set up. Tap Save backup and choose Upload to Google Drive.':'Not set up yet. Without this, you can still download backups to your device.')+'</p><label class="mute">Restore from a backup file<input type="file" accept=".json,application/json" onchange="importData(this)"></label><label class="mute">Or paste the backup text here<textarea id="bt" rows="3" style="width:100%;min-height:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)"></textarea></label><button onclick="restoreText()" style="margin-top:8px">Restore from pasted text</button><p class="mute">Restoring replaces everything saved on this device with the backup.</p><p class="mute" style="margin-bottom:0">App version: '+VER+'</p></div>'+tillOptPanel()+fbPanel()+clearPanel();
 }
 function saveSet(){
  var a=$("#pa").value,s=$("#ps").value;
